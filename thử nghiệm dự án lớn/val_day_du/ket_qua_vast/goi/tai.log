@@ -1,0 +1,25 @@
+01:53:41 tải v1.0-trainval_meta.tgz
+01:53:41 tải v1.0-trainval01_keyframes.tgz
+01:53:41 tải v1.0-trainval02_keyframes.tgz
+01:53:41 tải v1.0-trainval03_keyframes.tgz
+01:58:48 xong v1.0-trainval_meta.tgz
+01:58:48 tải v1.0-trainval04_keyframes.tgz
+02:03:00 xong v1.0-trainval03_keyframes.tgz
+02:03:00 tải v1.0-trainval05_keyframes.tgz
+02:03:13 xong v1.0-trainval01_keyframes.tgz
+02:03:13 tải v1.0-trainval06_keyframes.tgz
+02:03:14 xong v1.0-trainval02_keyframes.tgz
+02:03:14 tải v1.0-trainval07_keyframes.tgz
+02:04:06 xong v1.0-trainval04_keyframes.tgz
+02:04:06 tải v1.0-trainval08_keyframes.tgz
+02:06:59 xong v1.0-trainval05_keyframes.tgz
+02:06:59 tải v1.0-trainval09_keyframes.tgz
+02:07:34 xong v1.0-trainval06_keyframes.tgz
+02:07:34 tải v1.0-trainval10_keyframes.tgz
+02:07:54 xong v1.0-trainval07_keyframes.tgz
+02:08:43 xong v1.0-trainval08_keyframes.tgz
+02:11:06 xong v1.0-trainval09_keyframes.tgz
+02:12:14 xong v1.0-trainval10_keyframes.tgz
+== TẢI XONG: 11/11 gói
+56G	/workspace/data/nuscenes
+overlay         150G   66G   85G  44% /

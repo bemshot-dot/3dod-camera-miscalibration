@@ -1,0 +1,22 @@
+{
+ "tag": "mot_cam_2",
+ "mAP": 44.23,
+ "NDS": 54.04,
+ "mATE": 0.6391,
+ "mAOE": 0.4207,
+ "mAVE": 0.2646,
+ "AP": {
+  "car": 61.6,
+  "truck": 41.1,
+  "bus": 42.7,
+  "trailer": 19.8,
+  "construction_vehicle": 12.9,
+  "pedestrian": 49.9,
+  "motorcycle": 44.0,
+  "bicycle": 45.3,
+  "traffic_cone": 63.9,
+  "barrier": 61.1
+ },
+ "giay": 1859,
+ "gpu": "1"
+}

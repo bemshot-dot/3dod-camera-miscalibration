@@ -1,0 +1,22 @@
+{
+ "tag": "co_san_5",
+ "mAP": 21.98,
+ "NDS": 38.61,
+ "mATE": 1.1832,
+ "mAOE": 0.4552,
+ "mAVE": 0.2951,
+ "AP": {
+  "car": 25.5,
+  "truck": 17.2,
+  "bus": 19.1,
+  "trailer": 8.8,
+  "construction_vehicle": 6.9,
+  "pedestrian": 27.5,
+  "motorcycle": 22.3,
+  "bicycle": 21.5,
+  "traffic_cone": 37.4,
+  "barrier": 33.6
+ },
+ "giay": 1990,
+ "gpu": "1"
+}

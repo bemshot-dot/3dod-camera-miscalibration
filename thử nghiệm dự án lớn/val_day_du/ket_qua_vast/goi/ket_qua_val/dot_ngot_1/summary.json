@@ -1,0 +1,22 @@
+{
+ "tag": "dot_ngot_1",
+ "mAP": 43.71,
+ "NDS": 53.64,
+ "mATE": 0.6528,
+ "mAOE": 0.421,
+ "mAVE": 0.2659,
+ "AP": {
+  "car": 60.6,
+  "truck": 40.5,
+  "bus": 41.4,
+  "trailer": 19.3,
+  "construction_vehicle": 12.6,
+  "pedestrian": 49.4,
+  "motorcycle": 44.0,
+  "bicycle": 44.4,
+  "traffic_cone": 64.3,
+  "barrier": 60.7
+ },
+ "giay": 1113,
+ "gpu": "1"
+}

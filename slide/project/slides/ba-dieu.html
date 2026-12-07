@@ -1,0 +1,10 @@
+<section id="ba-dieu">
+<p class="eyebrow">Hiểu cách mô hình hỏng</p>
+<h2>Ba điều rút ra từ 9 kịch bản</h2>
+<div class="cards">
+<div class="card rise"><p class="tag">Lỗi ở vị trí</p><p class="num">×2</p><p>Sai số vị trí tăng từ 0,62 m lên 1,22 m, trong khi sai số hướng gần như không đổi (0,42 → 0,47). Vật bị đặt sai chỗ, không bị xoay sai.</p></div>
+<div class="card hot rise d1"><p class="tag">Lệch một camera</p><p class="num">93%</p><p>mAP vẫn còn 93% khi một camera lệch 5°. Nhìn điểm tổng không thể biết có lỗi, nên cần giám sát riêng.</p></div>
+<div class="card rise d2"><p class="tag">Bộ nhớ có quán tính</p><p class="num">2–3 s</p><p>Lỗi còn kéo dài sau khi calib đúng lại. Lệch chỉ 5 khung (2,5 s) vẫn làm mất 10% mAP.</p></div>
+</div>
+<aside>Quán tính đo theo từng khung trên hơn 100 cảnh: khi bắt đầu lệch, độ dời tăng dần qua khoảng 4 khung (0,77 → 1,60 m); khi hết lệch ở khung 20, lỗi giảm 0,83 m → 0,22 m ở khung 25, dưới 0,1 m sau khung 30.</aside>
+</section>

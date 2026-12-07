@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Slide dự án: Canh lệch calibration camera</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="project/deck.css">
+<style>
+body{margin:0;background:#2a2f3a}
+.khung{width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;margin:0 auto}
+.o{overflow:hidden;margin:0 auto 24px}
+.khung>section{box-sizing:border-box;width:1920px;height:1080px;position:relative}
+aside{display:none}.rise{animation:none!important}
+.ghichu{color:#C4CDDD;font:18px/1.5 Inter,Arial,sans-serif;max-width:1200px;margin:0 auto 48px;padding:0 24px}
+</style></head><body>
+<div id="ds"></div>
+<script>
+// Mở qua server: python -m http.server rồi vào http://localhost:8000/xem_slide.html
+fetch('project/deck.json').then(r=>r.json()).then(async d=>{
+  const ds=document.getElementById('ds');
+  for(const id of d.order){
+    const t=await (await fetch('project/slides/'+id+'.html')).text();
+    const o=document.createElement('div');o.className='o';
+    const k=document.createElement('div');k.className='khung';k.innerHTML=t;o.appendChild(k);ds.appendChild(o);
+    const a=k.querySelector('aside');
+    if(a){const g=document.createElement('p');g.className='ghichu';g.textContent='Ghi chú: '+a.textContent;ds.appendChild(g);}
+  }
+  const f=()=>{const s=Math.min(1,(innerWidth-32)/1920);document.querySelectorAll('.khung').forEach(k=>{k.style.transform='scale('+s+')'});document.querySelectorAll('.o').forEach(o=>{o.style.width=1920*s+'px';o.style.height=1080*s+'px'})};
+  f();addEventListener('resize',f);
+});
+</script></body></html>

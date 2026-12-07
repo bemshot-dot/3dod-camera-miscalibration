@@ -1,0 +1,42 @@
+<section id="phuong-phap" data-transition="fade">
+<p class="eyebrow">Giải pháp</p>
+<h2>Đọc góc lệch từ cách vật đứng yên trôi</h2>
+<svg width="1664" height="560" viewBox="0 0 1664 560" aria-label="Sơ đồ: đầu ra mô hình qua bước chọn vật đứng yên, tách thành H1 báo lệch đột ngột và H2 ước lượng góc lệch, H2 dẫn tới bước sửa calib">
+<defs><marker id="mui-ten" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7489"/></marker></defs>
+<g fill="none" stroke="#6B7489" stroke-width="2.5">
+<path d="M330 280H404" marker-end="url(#mui-ten)"/>
+<path d="M740 280H785V105H824" marker-end="url(#mui-ten)"/>
+<path d="M785 280V455H824" marker-end="url(#mui-ten)"/>
+<path d="M1220 105H1278" marker-end="url(#mui-ten)"/>
+<path d="M1220 455H1278" marker-end="url(#mui-ten)"/>
+</g>
+<g font-family="Inter, Arial, sans-serif" text-anchor="middle">
+<rect x="2" y="195" width="326" height="170" rx="14" fill="#FDFCF9" stroke="#B9BFCB" stroke-width="2"/>
+<text x="165" y="252" font-size="32" font-weight="600" fill="#14213D">Đầu ra mô hình</text>
+<text x="165" y="294" font-size="26" fill="#4A5568">hộp 3D mỗi khung</text>
+<text x="165" y="328" font-size="26" fill="#4A5568">+ chuyển động của xe</text>
+<rect x="412" y="195" width="326" height="170" rx="14" fill="#FDFCF9" stroke="#B9BFCB" stroke-width="2"/>
+<text x="575" y="252" font-size="32" font-weight="600" fill="#14213D">Vật đứng yên</text>
+<text x="575" y="294" font-size="26" fill="#4A5568">bỏ vận tốc dự đoán,</text>
+<text x="575" y="328" font-size="26" fill="#4A5568">ngừng khi xe rẽ gắt</text>
+<rect x="832" y="20" width="386" height="170" rx="14" fill="#FDFCF9" stroke="#B9BFCB" stroke-width="2"/>
+<text x="1025" y="77" font-size="32" font-weight="600" fill="#14213D">H1 · lệch đột ngột</text>
+<text x="1025" y="119" font-size="26" fill="#4A5568">trung vị độ lệch phương vị,</text>
+<text x="1025" y="153" font-size="26" fill="#4A5568">cộng dồn bằng CUSUM</text>
+<rect x="832" y="370" width="386" height="170" rx="14" fill="#FDFCF9" stroke="#B9BFCB" stroke-width="2"/>
+<text x="1025" y="427" font-size="32" font-weight="600" fill="#14213D">H2 · góc lệch θ̂</text>
+<text x="1025" y="469" font-size="26" fill="#4A5568">hồi quy trên vật đứng yên,</text>
+<text x="1025" y="503" font-size="26" fill="#4A5568">θ riêng cho từng camera</text>
+<rect x="1286" y="20" width="376" height="170" rx="14" fill="#FDFCF9" stroke="#B9BFCB" stroke-width="2"/>
+<text x="1474" y="77" font-size="32" font-weight="600" fill="#14213D">Cảnh báo</text>
+<text x="1474" y="119" font-size="26" fill="#4A5568">camera vừa bị lệch,</text>
+<text x="1474" y="153" font-size="26" fill="#4A5568">camera nào nghi lệch</text>
+<rect x="1286" y="370" width="376" height="170" rx="14" fill="#E4ECFA" stroke="#2F6FDB" stroke-width="3"/>
+<text x="1474" y="427" font-size="32" font-weight="600" fill="#14213D">Sửa calib</text>
+<text x="1474" y="469" font-size="26" fill="#14213D">xoay camera −θ̂,</text>
+<text x="1474" y="503" font-size="26" fill="#14213D">chạy lại mô hình gốc</text>
+</g>
+</svg>
+<p style="margin-top:24px">Không cần ảnh, không cần LiDAR, không huấn luyện thêm: chỉ là hồi quy tuyến tính trên vài chục vật mỗi khung.</p>
+<aside>Nguyên lý: nếu camera lệch θ, mọi vật bị xoay θ quanh xe. Với vật đứng yên ở vị trí p, khi xe đi quãng v, góc phương vị đổi δ ≈ c + θ·(p·v)/r². Vật phía trước và phía sau trôi ngược chiều nhau nên đo được θ kể cả khi lệch từ đầu (H2). Phần c là cú nhảy khi camera vừa bị va (H1). Không dùng vận tốc mô hình dự đoán vì bộ nhớ "giải thích" độ trôi thành vận tốc. Chỉ sửa khi |θ̂| lớn hơn 3 lần sai số chuẩn.</aside>
+</section>

@@ -1,0 +1,22 @@
+{
+ "tag": "co_san_2_sua",
+ "mAP": 38.77,
+ "NDS": 50.16,
+ "mATE": 0.7545,
+ "mAOE": 0.4184,
+ "mAVE": 0.2689,
+ "AP": {
+  "car": 51.8,
+  "truck": 35.1,
+  "bus": 28.1,
+  "trailer": 17.2,
+  "construction_vehicle": 11.6,
+  "pedestrian": 45.1,
+  "motorcycle": 39.4,
+  "bicycle": 40.0,
+  "traffic_cone": 62.2,
+  "barrier": 57.3
+ },
+ "giay": 1628,
+ "gpu": "1"
+}

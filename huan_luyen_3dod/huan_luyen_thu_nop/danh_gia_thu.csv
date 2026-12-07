@@ -1,0 +1,5 @@
+Mô hình,mAP 0°,mAP 5°,Còn lại ở 5°
+Checkpoint gốc,44.7,24.5,54.8%
+T2 (không nhiễu),44.8,23.3,52.1%
+T3 (có nhiễu),44.7,23.2,51.9%
+T1 (300 bước từ backbone),0.0,,

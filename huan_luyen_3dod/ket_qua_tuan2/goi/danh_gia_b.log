@@ -1,0 +1,26 @@
+File info: 6019 khung, 150 cảnh; tên cảnh: có
+co_san_2: đã tạo file info, sửa 6019/6019 khung ở 150 cảnh
+co_san_5: đã tạo file info, sửa 6019/6019 khung ở 150 cảnh
+mot_cam_5: đã tạo file info, sửa 3019/6019 khung ở 150 cảnh
+[GPU 0] goc: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_goc.py /workspace/tinh_chinh/b/latest.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/StreamPETR/data/nuscenes/nuscenes2d_temporal_infos_val.pkl
+[GPU 0] co_san_2: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_co_san_2.py /workspace/tinh_chinh/b/latest.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/ket_qua_ft_b/_info/val_co_san_2.pkl
+[GPU 1] mot_cam_5: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_mot_cam_5.py /workspace/tinh_chinh/b/latest.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/ket_qua_ft_b/_info/val_mot_cam_5.pkl
+[GPU 1] co_san_5: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_co_san_5.py /workspace/tinh_chinh/b/latest.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/ket_qua_ft_b/_info/val_co_san_5.pkl
+[GPU 0] co_san_2: xong sau 33.1 phút | mAP 35.9 | NDS 47.4
+[GPU 0] goc: xong sau 33.1 phút | mAP 43.4 | NDS 53.3
+[GPU 1] co_san_5: xong sau 33.2 phút | mAP 22.0 | NDS 38.6
+[GPU 1] mot_cam_5: xong sau 33.2 phút | mAP 41.4 | NDS 51.7
+
+Hết 33.2 phút. Xong 4 kịch bản; lỗi: không
+# StreamPETR trên nuScenes val đầy đủ theo kịch bản lệch
+
+| Kịch bản | mAP | NDS | mATE | mAOE | Phút chạy |
+|---|---|---|---|---|---|
+| goc | 43.4 | 53.3 | 0.646 | 0.430 | 33 |
+| mot_cam_5 | 41.4 | 51.7 | 0.684 | 0.442 | 33 |
+| co_san_5 | 22.0 | 38.6 | 1.183 | 0.455 | 33 |
+| co_san_2 | 35.9 | 47.4 | 0.855 | 0.430 | 33 |

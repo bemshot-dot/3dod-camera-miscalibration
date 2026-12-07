@@ -1,0 +1,602 @@
+<div class="bia">
+<div class="t1">CHƯƠNG TRÌNH AI THỰC CHIẾN</div>
+<div class="gach"></div>
+<div class="loai">BÁO CÁO DỰ ÁN</div>
+<div class="ten">Canh lệch calibration camera<br>cho mô hình phát hiện vật thể 3D<br>nhiều camera</div>
+<div class="phu">Đo tác động của lệch góc yaw lên StreamPETR, phát hiện và ước lượng góc lệch<br>chỉ từ đầu ra của mô hình, đánh giá trên tập val của nuScenes</div>
+<div class="tt"><table>
+<tr><td>Người thực hiện:</td><td><b>Đặng Hữu Tâm</b></td></tr>
+<tr><td>Mô hình chính:</td><td>StreamPETR (ResNet-50, ảnh 256×704)</td></tr>
+<tr><td>Dữ liệu:</td><td>nuScenes (công khai), 150 cảnh val, 6.019 khung</td></tr>
+</table></div>
+<div class="ngay">Tháng 12 năm 2026</div>
+</div>
+
+<h1 id="tom-tat">Tóm tắt</h1>
+<p>Các mô hình phát hiện vật thể 3D chỉ dùng camera (3DOD) chuyển thông tin từ ảnh sang không gian ba chiều quanh xe nhờ ma trận calibration của từng camera. Nếu camera bị xoay đi một góc nhỏ do rung, va chạm nhẹ hay lắp lại sau sửa chữa, ma trận lưu trong máy không còn đúng, nhưng mô hình không có cách nào biết điều đó. Báo cáo này nghiên cứu trường hợp lệch quanh trục đứng (góc yaw) trên StreamPETR, một mô hình 3DOD dựa trên truy vấn thưa có bộ nhớ thời gian, với dữ liệu công khai nuScenes.</p>
+<p>Báo cáo gồm ba phần. Thứ nhất, phân tích hình học cho thấy lệch yaw góc <i>θ</i> làm vật ở khoảng cách <i>r</i> bị dời khoảng <i>rθ</i>, nên tác động tăng theo khoảng cách và ảnh hưởng chủ yếu tới vị trí chứ không tới hướng của vật. Thực nghiệm trên toàn bộ 150 cảnh val với 9 kịch bản xác nhận điều này: lệch 5° ở cả sáu camera từ đầu cảnh làm mAP giảm từ 44,97 xuống 22,43 (mất một nửa), mATE tăng từ 0,62 m lên 1,22 m, trong khi mAOE gần như không đổi. Bộ nhớ thời gian tạo ra “quán tính”: lỗi tăng dần trong khoảng 4 khung sau khi lệch và còn kéo dài 2–3 giây sau khi calibration đúng trở lại.</p>
+<p>Thứ hai, báo cáo xây dựng một bộ giám sát chỉ dùng đầu ra của mô hình (các hộp 3D) và tư thế của xe, không cần ảnh, LiDAR hay huấn luyện thêm. Từ các cặp vật đứng yên ghép giữa hai khung liên tiếp, báo cáo dẫn ra một quan hệ tuyến tính giữa độ lệch góc của vật và góc lệch camera, rồi ước lượng góc lệch của từng camera bằng hồi quy có sai số chuẩn (nhánh H2) và phát hiện lệch đột ngột bằng CUSUM (nhánh H1). Với ngưỡng chọn trước trên 50 cảnh hiệu chỉnh, trên 100 cảnh đánh giá bộ giám sát chỉ báo nhầm 1/100 cảnh và khi đã báo thì đúng dấu góc ở 140/145 trường hợp, nhưng chỉ phát hiện được 18% số ca lệch. Tín hiệu hình học yếu so với nhiễu của các hộp dự đoán là giới hạn chính.</p>
+<p>Thứ ba, khi dùng góc ước lượng trên cả cảnh để xoay ngược ma trận camera rồi chạy lại mô hình (chế độ ngoại tuyến), mAP ở kịch bản lệch 5° tăng từ 22,43 lên 30,37, tức lấy lại khoảng 35% phần đã mất, và không làm hại các cảnh không lệch. Ngược lại, tinh chỉnh mô hình với nhiễu yaw ±5° (một cách làm phổ biến để tăng độ bền) làm mất 1,54 mAP khi không lệch mà không giúp gì khi lệch thật, và còn làm bộ giám sát kém nhạy hơn. Kết quả cho thấy với lỗi calibration, hướng “phát hiện rồi sửa” hợp lý hơn hướng “huấn luyện cho chịu được”.</p>
+<p class="tukhoa"><b>Từ khóa:</b> phát hiện vật thể 3D, nhiều camera, calibration ngoại tại, góc yaw, StreamPETR, nuScenes, CUSUM, hồi quy bền, giám sát lỗi cảm biến.</p>
+
+<h1 id="muc-luc">Mục lục</h1>
+<<toc>>
+
+<h1 id="ds-hinh">Danh mục hình</h1>
+<<lof>>
+
+<h1 id="ds-bang">Danh mục bảng</h1>
+<<lot>>
+
+<h1 id="ky-hieu">Danh mục ký hiệu và chữ viết tắt</h1>
+<table class="kh"><thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th></tr></thead><tbody>
+<tr><td><i>θ</i></td><td>Góc lệch yaw của camera (xoay quanh trục đứng <i>z</i> của xe), đơn vị độ hoặc radian</td></tr>
+<tr><td><i>R</i><sub>z</sub>(<i>θ</i>)</td><td>Ma trận xoay quanh trục <i>z</i> một góc <i>θ</i>; <i>J</i> là ma trận xoay 90° trong mặt phẳng</td></tr>
+<tr><td><i>K</i><sub>i</sub>, <i>T</i><sub>i</sub></td><td>Ma trận nội tại và ma trận biến đổi camera → xe (ngoại tại) của camera thứ <i>i</i></td></tr>
+<tr><td><i>o</i><sub>i</sub></td><td>Vị trí tâm quang học của camera <i>i</i> trong hệ toạ độ xe</td></tr>
+<tr><td><i>p</i>, <i>r</i></td><td>Vị trí vật trong hệ toạ độ xe và khoảng cách <i>r</i> = ‖<i>p</i>‖ trên mặt phẳng ngang</td></tr>
+<tr><td><i>R</i><sub>t</sub>, <i>e</i><sub>t</sub></td><td>Hướng và vị trí của xe trong hệ toạ độ toàn cục tại khung <i>t</i></td></tr>
+<tr><td><i>v</i></td><td>Vector từ vị trí xe tại khung <i>t</i> tới vị trí xe tại khung <i>t</i>−1, biểu diễn trong hệ của khung <i>t</i></td></tr>
+<tr><td><i>δ</i><sub>i</sub></td><td>Độ lệch góc phương vị của vật đứng yên <i>i</i> giữa hai khung liên tiếp</td></tr>
+<tr><td><i>x</i><sub>i</sub></td><td>Biến giải thích của hồi quy, <i>x</i><sub>i</sub> = <i>p</i><sub>i</sub>·<i>v</i> / <i>r</i><sub>i</sub><sup>2</sup></td></tr>
+<tr><td><i>c</i></td><td>Hệ số tự do của hồi quy: phần xoay chung của mọi vật giữa hai khung</td></tr>
+<tr><td><i>θ̂</i>, SE</td><td>Góc ước lượng và sai số chuẩn của nó</td></tr>
+<tr><td><i>S</i><sup>+</sup>, <i>S</i><sup>−</sup></td><td>Hai thống kê CUSUM một phía; <i>k</i> là độ trừ, <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub> là ngưỡng báo động của H1, H2</td></tr>
+<tr><td><i>f</i></td><td>Hệ số nhân ngưỡng khi khảo sát đường đánh đổi</td></tr>
+<tr><td>3DOD</td><td>Phát hiện vật thể 3D (3D object detection)</td></tr>
+<tr><td>BEV</td><td>Góc nhìn từ trên xuống (bird’s-eye view)</td></tr>
+<tr><td>mAP, NDS</td><td>Độ chính xác trung bình và điểm tổng hợp của nuScenes (nuScenes Detection Score)</td></tr>
+<tr><td>mATE, mASE, mAOE, mAVE, mAAE</td><td>Sai số trung bình về vị trí, kích thước, hướng, vận tốc và thuộc tính</td></tr>
+<tr><td>AP</td><td>Độ chính xác trung bình của một lớp (average precision)</td></tr>
+<tr><td>CUSUM</td><td>Tổng tích luỹ (cumulative sum), phương pháp phát hiện điểm thay đổi</td></tr>
+<tr><td>MAD</td><td>Độ lệch tuyệt đối trung vị (median absolute deviation)</td></tr>
+<tr><td>MLN</td><td>Chuẩn hoá lớp có điều kiện chuyển động (motion-aware layer normalization)</td></tr>
+<tr><td>H1, H2</td><td>Hai nhánh của bộ giám sát: H1 phát hiện lệch đột ngột, H2 ước lượng góc lệch từng camera</td></tr>
+<tr><td>khung</td><td>Một mẫu dữ liệu đồng bộ của 6 camera; nuScenes có 2 khung mỗi giây (0,5 s/khung)</td></tr>
+</tbody></table>
+<p class="ko">Quy ước: số thập phân dùng dấu phẩy (44,97). Tên kịch bản (<span class="ma">co_san_5</span>…) giữ nguyên như trong mã nguồn để dễ đối chiếu.</p>
+
+<!-- ============================================================ CHƯƠNG 1 -->
+<h1 id="c1" data-c="1"><span class="nhan">Chương 1</span>Giới thiệu</h1>
+
+<h2 id="s1-1">1.1. Bối cảnh</h2>
+<p>Phát hiện vật thể 3D từ nhiều camera quanh xe là một trong những bài toán trung tâm của xe tự lái và hệ thống hỗ trợ lái. So với LiDAR, camera rẻ hơn, cho nhiều thông tin ngữ nghĩa hơn, nhưng không đo trực tiếp độ sâu. Vì vậy mọi mô hình 3DOD chỉ dùng camera đều phải dựa vào hình học: với mỗi điểm ảnh, mô hình cần biết tia sáng tương ứng đi theo hướng nào trong không gian quanh xe. Thông tin đó đến từ hai loại tham số: tham số nội tại (tiêu cự, tâm ảnh) và tham số ngoại tại (vị trí và hướng của camera so với xe). Chúng được đo một lần khi lắp đặt và lưu lại để dùng suốt quá trình vận hành.</p>
+<p>Trong thực tế, tham số ngoại tại không cố định mãi. Rung động kéo dài, va chạm nhẹ, thay kính chắn gió, tháo lắp camera khi sửa chữa hay giãn nở nhiệt đều có thể làm camera xoay đi một góc nhỏ. Góc vài độ khó nhận ra bằng mắt trên ảnh, nhưng đủ để đặt vật ở xa sai vị trí hàng mét. Điều đáng lo là mô hình không “thấy” lỗi này: ảnh vẫn rõ ràng, chỉ có ma trận camera là sai, nên mô hình vẫn tự tin đưa ra kết quả sai.</p>
+<p>Ngành công nghiệp coi trọng vấn đề này. Ví dụ, sổ tay sử dụng của một số hãng xe điện yêu cầu camera phải tự hiệu chỉnh sau khi sửa chữa, và người lái phải tự lái từ vài chục tới khoảng 160 km trên đường có vạch kẻ rõ thì hệ thống hỗ trợ lái mới hoạt động lại [21]. Quy trình như vậy chậm, phụ thuộc vào vạch kẻ đường, và không trả lời câu hỏi: khi xe đang chạy bình thường mà camera bị lệch thì làm sao biết?</p>
+
+<h2 id="s1-2">1.2. Phát biểu bài toán</h2>
+<p>Cho một mô hình 3DOD nhiều camera <i>F</i> đã huấn luyện, nhận ảnh của 6 camera cùng tham số <i>K</i><sub>i</sub>, <i>T</i><sub>i</sub> và trả về tập hộp 3D trong hệ toạ độ xe. Giả sử tại một thời điểm nào đó, camera thứ <i>i</i> bị xoay quanh trục đứng một góc <i>θ</i><sub>i</sub> chưa biết, trong khi ma trận lưu trong máy vẫn là giá trị cũ. Báo cáo đặt ra ba nhiệm vụ:</p>
+<ol>
+<li><b>Đo tác động:</b> mô hình mất bao nhiêu độ chính xác, ở loại vật nào, ở khoảng cách nào, theo thời gian ra sao, khi bị lệch theo các kiểu khác nhau.</li>
+<li><b>Phát hiện và ước lượng:</b> chỉ từ đầu ra của mô hình và tư thế của xe, xác định có lệch hay không, lệch ở camera nào, góc bao nhiêu, kèm sai số chuẩn, với tỉ lệ báo nhầm thấp.</li>
+<li><b>Khắc phục:</b> dùng góc ước lượng để sửa ma trận và đo mức độ chính xác lấy lại được; so sánh với cách làm phổ biến là huấn luyện mô hình với nhiễu calibration.</li>
+</ol>
+
+<h2 id="s1-3">1.3. Câu hỏi nghiên cứu</h2>
+<p><b>CH1.</b> Lệch yaw 1–5° ảnh hưởng tới StreamPETR như thế nào, và ảnh hưởng đó có giải thích được bằng hình học đơn giản không?</p>
+<p><b>CH2.</b> Có thể phát hiện và ước lượng góc lệch chỉ từ các hộp 3D mà mô hình đưa ra (không cần ảnh, LiDAR hay huấn luyện thêm) với độ tin cậy đủ dùng không? Giới hạn của cách tiếp cận này nằm ở đâu?</p>
+<p><b>CH3.</b> Giữa “phát hiện rồi sửa calibration” và “huấn luyện cho mô hình chịu được lệch”, hướng nào lấy lại được nhiều độ chính xác hơn?</p>
+
+<h2 id="s1-4">1.4. Phạm vi và giả định</h2>
+<ul>
+<li><b>Dữ liệu:</b> chỉ dùng bộ dữ liệu công khai nuScenes [9]: toàn bộ 150 cảnh val (6.019 khung) cho đánh giá chính; nuScenes-mini cho giai đoạn khả thi.</li>
+<li><b>Loại lệch:</b> chỉ xét lệch yaw, tức xoay quanh trục đứng của xe. Đây là loại lệch làm sai vị trí trên mặt phẳng BEV nhiều nhất. Lệch pitch, roll và lệch tịnh tiến nằm ngoài phạm vi.</li>
+<li><b>Cách mô phỏng:</b> giữ nguyên ảnh, chỉ xoay ma trận camera đưa vào mô hình. Cách này tạo đúng sự không khớp giữa ảnh và ma trận, nhưng không tái tạo việc khung nhìn của camera thật thay đổi (Mục 7.4).</li>
+<li><b>Tư thế xe:</b> lấy từ dữ liệu định vị của nuScenes, coi là chính xác. Bộ giám sát cần tư thế xe giữa hai khung liên tiếp.</li>
+<li><b>Mô hình:</b> một checkpoint StreamPETR công khai. BEVDepth và BEVFusion chỉ được dùng trong khảo sát ban đầu trên nuScenes-mini; mã tinh chỉnh cho chúng đã viết nhưng chưa chạy.</li>
+</ul>
+
+<h2 id="s1-5">1.5. Đóng góp</h2>
+<p>Nguyên lý “dùng vật đứng yên và chuyển động của xe để suy ra sai số góc” đã được dùng cho LiDAR và cho camera stereo (Mục 2.5), nên báo cáo không coi đó là đóng góp. Các đóng góp của báo cáo là:</p>
+<ol>
+<li>Một đánh giá có hệ thống tác động của lệch yaw lên StreamPETR trên toàn bộ tập val, gồm 9 kịch bản (một hay sáu camera, góc 1–5°, lệch từ đầu, lệch đột ngột hay lệch tạm thời), kèm phân tích theo lớp và theo thời gian, đối chiếu với các dự đoán hình học.</li>
+<li>Một dẫn giải hình học cho thấy độ lệch góc của vật đứng yên giữa hai khung là hàm tuyến tính của góc lệch camera, từ đó xây dựng bộ ước lượng góc theo từng camera có sai số chuẩn, áp dụng trực tiếp trên đầu ra của mô hình 3DOD, không cần huấn luyện.</li>
+<li>Các phát hiện về tương tác giữa lỗi calibration và bộ nhớ thời gian: lỗi có quán tính, vận tốc dự đoán “nuốt” mất độ trôi do lệch, và góc ước lượng bị co lại còn khoảng 70%.</li>
+<li>Một so sánh trực tiếp, cùng điều kiện, giữa “phát hiện rồi sửa” và “huấn luyện có nhiễu”, cho kết quả âm rõ ràng với hướng thứ hai.</li>
+</ol>
+
+<h2 id="s1-6">1.6. Cấu trúc báo cáo</h2>
+<p>Chương 2 trình bày cơ sở lý thuyết: mô hình camera, các họ mô hình 3DOD nhiều camera, chi tiết StreamPETR, thước đo của nuScenes, các nghiên cứu về hiệu chỉnh camera trực tuyến và phương pháp CUSUM. Chương 3 phân tích lý thuyết tác động của lệch yaw và đưa ra các dự đoán kiểm chứng được. Chương 4 mô tả bộ giám sát (H1, H2), cách chọn ngưỡng và cách sửa calibration. Chương 5 mô tả thiết lập thực nghiệm. Chương 6 trình bày kết quả. Chương 7 thảo luận, nêu các mối đe doạ tới tính hợp lệ và hạn chế. Chương 8 kết luận và đề xuất hướng tiếp theo. Phụ lục ghi tham số, số liệu bổ sung và cách tái lập.</p>
+
+<!-- ============================================================ CHƯƠNG 2 -->
+<h1 id="c2" data-c="2"><span class="nhan">Chương 2</span>Cơ sở lý thuyết và nghiên cứu liên quan</h1>
+
+<h2 id="s2-1">2.1. Mô hình camera và tham số ngoại tại</h2>
+<p>Theo mô hình camera lỗ kim [12], một điểm <i>X</i> trong hệ toạ độ xe được chiếu lên điểm ảnh (<i>u</i>, <i>v</i>) theo công thức ([[eq:chieu]]), trong đó <i>K</i> là ma trận nội tại, <i>R</i> và <i>o</i> là hướng và vị trí của camera trong hệ toạ độ xe, <i>λ</i> là độ sâu của điểm theo trục quang học. Bộ (<i>R</i>, <i>o</i>) được gọi là tham số ngoại tại; ma trận đồng nhất 4×4 tương ứng (camera → xe) được ký hiệu <i>T</i>. Tham số nội tại thường được đo bằng mẫu bàn cờ [13] và ít thay đổi; tham số ngoại tại phụ thuộc vào cách camera được gắn lên xe.</p>
+<<eq:chieu>>
+<p>Hệ toạ độ xe của nuScenes có trục <i>x</i> hướng về phía trước, <i>y</i> sang trái, <i>z</i> hướng lên. Lệch yaw là phép xoay quanh trục <i>z</i>, biểu diễn bằng ma trận ([[eq:rz]]). Với góc nhỏ, <i>R</i><sub>z</sub>(<i>θ</i>) xấp xỉ <i>I</i> + <i>θJ</i><sub>z</sub>, trong đó <i>J</i><sub>z</sub> là ma trận xoay 90° trong mặt phẳng ngang. Xấp xỉ bậc nhất này được dùng xuyên suốt Chương 3 và Chương 4; với <i>θ</i> = 5° = 0,087 rad, sai số của xấp xỉ dưới 0,4%.</p>
+<<eq:rz>>
+
+<h2 id="s2-2">2.2. Phát hiện vật thể 3D từ nhiều camera</h2>
+<p>Các mô hình 3DOD nhiều camera hiện nay chia thành hai họ chính, khác nhau ở cách dùng tham số camera.</p>
+<p><b>Họ BEV dày đặc.</b> Lift-Splat-Shoot [5] dự đoán phân bố độ sâu cho từng điểm ảnh, “nâng” đặc trưng ảnh thành đám điểm 3D bằng ma trận camera, rồi “trải” xuống lưới BEV. BEVDepth [6] bổ sung giám sát độ sâu từ LiDAR khi huấn luyện để phân bố độ sâu chính xác hơn. BEVFusion [7] dựng lưới BEV từ camera theo cách tương tự rồi ghép với lưới BEV của LiDAR. Simple-BEV [8] thay bước dự đoán độ sâu bằng cách lấy mẫu song tuyến tính: chiếu tâm của mỗi ô 3D lên ảnh và lấy đặc trưng tại đó. Ở họ này, ma trận camera quyết định đặc trưng ảnh rơi vào ô BEV nào; ma trận sai thì đặc trưng bị đặt sai chỗ.</p>
+<p><b>Họ truy vấn thưa.</b> Kế thừa DETR [10], các mô hình này dùng một tập truy vấn học được, mỗi truy vấn đại diện cho một vật tiềm năng. DETR3D [4] chiếu điểm tham chiếu 3D của mỗi truy vấn lên ảnh để lấy đặc trưng. PETR [2] làm ngược lại: mã hoá vị trí 3D vào đặc trưng ảnh, để truy vấn tương tác với đặc trưng ảnh qua cơ chế attention thông thường. PETRv2 [3] và StreamPETR [1] thêm thông tin thời gian. Ở họ này, ma trận camera đi vào mô hình qua mã hoá vị trí; ma trận sai thì “toạ độ” gắn với mỗi điểm ảnh bị sai.</p>
+<p>Cả hai họ đều giả định ma trận camera đúng. Không mô hình nào trong số trên có cơ chế tự kiểm tra ma trận.</p>
+
+<h2 id="s2-3">2.3. StreamPETR</h2>
+<p>StreamPETR [1] là mô hình chính của báo cáo. Mô hình dùng ResNet-50 [18] làm mạng trích đặc trưng, ảnh đầu vào 256×704, 300 truy vấn mới cộng 128 truy vấn lấy từ bộ nhớ. Ba thành phần liên quan trực tiếp tới lệch calibration được trình bày dưới đây.</p>
+<h3>Mã hoá vị trí 3D</h3>
+<p>Với mỗi điểm ảnh (<i>u</i>, <i>v</i>) của camera <i>i</i> và mỗi độ sâu rời rạc <i>d</i><sub>j</sub> trong một tập cố định, mô hình tính điểm 3D tương ứng trong hệ toạ độ xe theo ([[eq:pe]]), rồi đưa chuỗi điểm 3D dọc theo tia qua một mạng nhỏ <i>ψ</i> để được mã hoá vị trí PE<sub>i</sub>. Mã hoá này được cộng vào đặc trưng ảnh trước khi đưa vào bộ giải mã transformer. Như vậy ma trận <i>T</i><sub>i</sub> quyết định “toạ độ” của mọi điểm ảnh: nếu <i>T</i><sub>i</sub> bị xoay, toàn bộ tia của camera <i>i</i> bị xoay theo.</p>
+<<eq:pe>>
+<h3>Bộ nhớ thời gian hướng vật</h3>
+<p>Khác với cách lưu toàn bộ đặc trưng BEV của các khung trước, StreamPETR chỉ lưu các truy vấn có điểm tin cậy cao nhất (truy vấn tiền cảnh) cùng điểm tham chiếu của chúng. Sang khung mới, điểm tham chiếu được đưa về hệ toạ độ hiện tại bằng phép biến đổi tư thế xe ([[eq:lan_truyen]]), và các truy vấn cũ được nối vào tập truy vấn mới. Nhờ đó mô hình “nhớ” vật đã thấy và theo dõi được vật qua thời gian với chi phí thấp.</p>
+<<eq:lan_truyen>>
+<p>Để truy vấn cũ thích nghi với chuyển động của xe và khoảng thời gian trôi qua, StreamPETR dùng lớp chuẩn hoá có điều kiện chuyển động (MLN): một mạng nhỏ <i>ξ</i> nhận ma trận chuyển động <i>E</i> và khoảng thời gian Δ<i>t</i>, sinh ra hệ số co giãn <i>γ</i> và độ dời <i>β</i> cho lớp chuẩn hoá ([[eq:mln]]). Mô hình cũng dự đoán vận tốc của vật, và vận tốc này được dùng khi lan truyền truy vấn của vật động.</p>
+<<eq:mln>>
+<p>Điểm quan trọng cho báo cáo: bộ nhớ chứa các vị trí được tính ở các khung trước, với ma trận camera của các khung đó. Nếu ma trận thay đổi giữa chừng, bộ nhớ và quan sát mới mâu thuẫn nhau; cách mô hình dung hoà mâu thuẫn này tạo ra hiện tượng “quán tính” được đo ở Mục 6.5.</p>
+<h3>Huấn luyện</h3>
+<p>Như các mô hình họ DETR, mỗi dự đoán được ghép một-một với một vật thật bằng thuật toán Hungary; hàm mất mát gồm focal loss [19] cho phân loại và sai số L1 cho các tham số hộp. Checkpoint dùng trong báo cáo được huấn luyện 60 epoch trên tập train của nuScenes với mạng trích đặc trưng tiền huấn luyện trên nuImages.</p>
+
+<h2 id="s2-4">2.4. Thước đo đánh giá của nuScenes</h2>
+<p>nuScenes [9] ghép dự đoán với vật thật theo <b>khoảng cách tâm trên mặt phẳng ngang</b>, không theo IoU. Với mỗi lớp <i>c</i> và mỗi ngưỡng khoảng cách <i>d</i>, một dự đoán được tính là đúng nếu tâm của nó cách tâm vật thật không quá <i>d</i> mét. AP được tính trên đường precision–recall (bỏ phần recall và precision dưới 10%), rồi lấy trung bình trên 10 lớp và 4 ngưỡng ([[eq:map]]).</p>
+<<eq:map>>
+<p>Ngoài mAP, nuScenes tính 5 sai số trên các dự đoán đúng ở ngưỡng 2 m: vị trí (mATE, mét), kích thước (mASE, 1 − IoU sau khi căn tâm và hướng), hướng (mAOE, radian), vận tốc (mAVE, m/s) và thuộc tính (mAAE). Điểm tổng hợp NDS kết hợp mAP với 5 sai số này ([[eq:nds]]), trong đó 𝕋 là tập 5 sai số. Kiểm tra với số của mô hình gốc trên val (mAP 0,4497; mATE 0,619; mASE 0,274; mAOE 0,420; mAVE 0,265; mAAE 0,207) cho đúng NDS 54,63 ([[eq:nds_so]]).</p>
+<<eq:nds>>
+<<eq:nds_so>>
+<p>Một chi tiết quan trọng cho Chương 3: nuScenes chỉ đánh giá vật nằm trong một <b>bán kính tối đa theo lớp</b>: 50 m cho car, truck, bus, trailer và construction vehicle; 40 m cho pedestrian, motorcycle và bicycle; 30 m cho traffic cone và barrier. Vì lỗi do lệch yaw tăng theo khoảng cách, các lớp có bán kính đánh giá nhỏ sẽ ít bị ảnh hưởng hơn.</p>
+
+<h2 id="s2-5">2.5. Hiệu chỉnh camera trực tuyến</h2>
+<p>Hiệu chỉnh trực tuyến (online calibration) là ước lượng lại tham số camera trong khi xe vận hành, không cần mẫu hiệu chỉnh. Các hướng chính gồm:</p>
+<ul>
+<li><b>Hand-eye với odometry thị giác:</b> so chuyển động của camera (ước lượng từ ảnh) với chuyển động của xe, ví dụ cho hệ camera quanh xe hay OpenGV 2.0 [23]. Cần một bộ odometry thị giác riêng cho từng camera.</li>
+<li><b>Điểm tụ của vạch kẻ đường:</b> phổ biến cho camera trước; thường giả định đường thẳng và có vạch kẻ rõ.</li>
+<li><b>Không cần mẫu cho hệ camera quanh xe:</b> dùng vùng chồng lấn giữa các camera hoặc đặc trưng mặt đường, ví dụ Click-Calib [24] (ngoại tuyến).</li>
+<li><b>Học sâu:</b> mạng dự đoán sai số calibration, ví dụ RLCNet [25]; cần huấn luyện và dữ liệu có nhãn sai số.</li>
+<li><b>Vật đứng yên và chuyển động của xe:</b> gần nhất với báo cáo này. Bằng sáng chế US 11,431,958 [20] ước lượng độ lệch yaw giữa hai camera của cặp stereo bằng cách theo dõi vật đứng yên qua nhiều khung khi xe chạy thẳng đều. Với LiDAR, các vật dạng cột được dùng để hiệu chỉnh yaw giữa nhiều LiDAR [26]; FlowCalib [16] phát hiện LiDAR bị lệch từ scene flow của điểm đứng yên bằng một mạng phân loại.</li>
+</ul>
+<p>Điểm chung của các phương pháp trên là chúng làm việc ở mức ảnh, đám điểm hoặc disparity, tách biệt khỏi mô hình nhận thức. Chưa thấy phương pháp nào ước lượng góc lệch trực tiếp từ đầu ra của mô hình 3DOD nhiều camera.</p>
+
+<h2 id="s2-6">2.6. Độ bền của mô hình 3DOD trước lỗi calibration</h2>
+<p>Một số nghiên cứu tìm cách làm mô hình ít phụ thuộc vào ma trận camera. CAPE [14] xây dựng mã hoá vị trí trong hệ toạ độ của từng camera thay vì hệ toạ độ chung, giảm ảnh hưởng của tham số ngoại tại lên mã hoá. RoboBEV [15] là bộ đánh giá độ bền của mô hình BEV trước nhiều loại nhiễu ảnh và cảm biến. NCGR [17] đề xuất sửa điểm chiếu và học một chỉ số “sức khoẻ camera” từ ảnh, nhưng cần huấn luyện và chỉ số này không được đánh giá như một bộ phát hiện lỗi. Cách làm phổ biến nhất trong thực hành là tăng cường dữ liệu: thêm nhiễu ngẫu nhiên vào ma trận camera khi huấn luyện. Báo cáo kiểm tra trực tiếp cách làm này ở Mục 6.9.</p>
+
+<h2 id="s2-7">2.7. Phát hiện điểm thay đổi và ước lượng bền</h2>
+<p>CUSUM [11] là phương pháp cổ điển để phát hiện sự thay đổi của giá trị trung bình trong một chuỗi quan sát. Với chuỗi đã chuẩn hoá <i>z</i><sub>t</sub> (trung bình 0, độ lệch chuẩn 1 khi không có thay đổi), hai thống kê một phía được cập nhật theo ([[eq:cusum_ly_thuyet]]), với độ trừ <i>k</i> thường bằng một nửa độ lớn thay đổi cần phát hiện. Báo động khi một trong hai thống kê vượt ngưỡng <i>h</i>. Độ trừ <i>k</i> giữ cho thống kê về 0 khi không có thay đổi; khi trung bình dịch đi, thống kê tăng gần tuyến tính theo thời gian.</p>
+<<eq:cusum_ly_thuyet>>
+<p>Vì đầu ra của mô hình có nhiều ngoại lai (ghép nhầm vật, dự đoán lạ), báo cáo dùng các ước lượng bền: trung vị thay cho trung bình, và MAD thay cho độ lệch chuẩn ([[eq:mad]]). Hệ số 1,4826 làm MAD khớp với độ lệch chuẩn khi dữ liệu có phân phối chuẩn [27].</p>
+<<eq:mad>>
+
+<h2 id="s2-8">2.8. Định vị của dự án</h2>
+<p>Dựa trên nguyên lý đã biết (vật đứng yên và chuyển động của xe, như trong các phương pháp cho LiDAR và camera stereo), dự án ước lượng góc lệch yaw của từng camera trực tiếp từ đầu ra của một mô hình 3DOD học sâu có bộ nhớ thời gian. Khác biệt so với các nghiên cứu nêu trên: không cần ảnh, không cần huấn luyện, áp dụng được cho mọi camera quanh xe (kể cả camera bên và sau), cho ra góc kèm sai số chuẩn, và đo được hậu quả của lỗi lên chính khâu nhận thức.</p>
+
+<!-- ============================================================ CHƯƠNG 3 -->
+<h1 id="c3" data-c="3"><span class="nhan">Chương 3</span>Phân tích lý thuyết tác động của lệch yaw</h1>
+
+<h2 id="s3-1">3.1. Mô hình hoá lệch calibration</h2>
+<p>Gọi <i>T</i><sub>i</sub> là ma trận đúng của camera <i>i</i>. Khi camera bị lệch yaw một góc <i>θ</i> so với ma trận đang lưu, sự không khớp giữa ảnh và ma trận tương đương với việc mô hình nhận ma trận <i>T̃</i><sub>i</sub> = <i>R</i><sub>z</sub>(<i>θ</i>)<i>T</i><sub>i</sub>. Mọi tia của camera <i>i</i> bị xoay quanh trục đứng đi qua gốc toạ độ xe. Nếu mô hình “tin” hoàn toàn vào hình học, một vật nằm ở <i>p</i> sẽ được đặt ở <i>p̃</i> theo ([[eq:lech_mo_hinh]]).</p>
+<<eq:lech_mo_hinh>>
+<p>Số hạng thứ hai, (<i>I</i> − <i>R</i><sub>z</sub>(<i>θ</i>))<i>o</i><sub>i</sub>, xuất hiện vì phép xoay đúng phải quay quanh tâm camera chứ không quanh gốc toạ độ xe. Độ lớn của nó không vượt quá <i>θ</i>‖<i>o</i><sub>i</sub>‖. Camera của nuScenes cách gốc toạ độ xe khoảng 1–1,6 m, nên ở <i>θ</i> = 5° số hạng này chỉ khoảng 0,13 m, nhỏ hơn nhiều so với độ dời ở khoảng cách hàng chục mét. Từ đây trở đi báo cáo bỏ qua số hạng này và viết <i>p̃</i> ≈ <i>R</i><sub>z</sub>(<i>θ</i>)<i>p</i>.</p>
+<p>Đây là mô hình “tin hình học hoàn toàn”. Một mạng nơ-ron có thể dựa một phần vào ngữ cảnh ảnh (ví dụ kích thước biểu kiến của vật) và một phần vào bộ nhớ, nên độ dời thực tế có thể nhỏ hơn. Mức độ “tin hình học” là một câu hỏi thực nghiệm, được đo ở Mục 6.7.</p>
+
+<h2 id="s3-2">3.2. Độ dời vị trí theo khoảng cách</h2>
+<p>Với vật ở khoảng cách <i>r</i> trên mặt phẳng ngang, độ dời do phép xoay là độ dài dây cung ([[eq:doi]]). Hình [[fig:hinh_hoc]] minh hoạ quan hệ này.</p>
+<<eq:doi>>
+<<fig:hinh_hoc|Hình học của lệch yaw: vật thật ở p bị mô hình đặt sang R(θ)p, cách nhau một dây cung>>
+<p>Độ dời tăng tuyến tính theo khoảng cách. Bảng [[tab:doi]] cho giá trị cụ thể: ở 5°, vật cách 20 m bị dời 1,74 m, vật cách 50 m bị dời 4,36 m. Ở 1°, độ dời vẫn dưới 0,9 m trong phạm vi 50 m.</p>
+<<tab:doi|Độ dời vị trí (m) theo góc lệch và khoảng cách>>
+<<bang:doi>>
+
+<h2 id="s3-3">3.3. Bán kính tới hạn và hệ quả cho mAP</h2>
+<p>Vì nuScenes ghép dự đoán theo khoảng cách tâm với 4 ngưỡng <i>d</i> ∈ {0,5; 1; 2; 4} m, có thể tính được, với mỗi góc lệch, khoảng cách mà từ đó trở đi một vật được phát hiện đúng sẽ bị tính là sai ở ngưỡng <i>d</i>. Gọi đó là bán kính tới hạn ([[eq:r_toi_han]]).</p>
+<<eq:r_toi_han>>
+<<tab:rsao|Bán kính tới hạn r* (m): vật xa hơn bán kính này bị dời quá ngưỡng ghép d>>
+<<bang:rsao>>
+<p>Bảng [[tab:rsao]] và Hình [[fig:doi]] cho thấy ở 5°, chỉ vật trong vòng 5,7 m còn đúng ở ngưỡng 0,5 m, và vật xa hơn 22,9 m bị loại ở cả ngưỡng 2 m. Vì phần lớn vật trong nuScenes nằm ở khoảng 10–40 m, lệch 5° sẽ làm mất phần lớn AP ở hai ngưỡng chặt và một phần đáng kể ở ngưỡng 2 m. Ở 2°, ảnh hưởng chủ yếu dồn vào ngưỡng 0,5 m và 1 m. Ở 1°, gần như chỉ ngưỡng 0,5 m bị ảnh hưởng.</p>
+<<fig:doi|Độ dời vị trí theo khoảng cách với θ = 1°, 2°, 5°, so với 4 ngưỡng ghép của nuScenes>>
+<p>Phân tích này còn dẫn tới một dự đoán theo lớp. Lớp có bán kính đánh giá 30 m (traffic cone, barrier) chỉ có vật trong vùng độ dời nhỏ, nên sẽ giữ được AP tốt hơn lớp có bán kính 50 m (car, truck, bus).</p>
+
+<h2 id="s3-4">3.4. Hướng và vận tốc của vật</h2>
+<p>Lệch yaw xoay cả hướng của vật đi đúng góc <i>θ</i>, và xoay vector vận tốc <i>u</i> của vật đi cùng góc đó ([[eq:huong]]). Như vậy sai số hướng tăng thêm tối đa <i>θ</i> (5° = 0,087 rad), không phụ thuộc khoảng cách. So với mAOE của mô hình gốc (0,42 rad), mức tăng này nhỏ. Sai số vận tốc tăng thêm khoảng ‖<i>u</i>‖<i>θ</i>, cũng nhỏ với vật di chuyển chậm.</p>
+<<eq:huong>>
+
+<h2 id="s3-5">3.5. Tương tác với bộ nhớ thời gian</h2>
+<p>Khi lệch bắt đầu giữa chừng, bộ nhớ của StreamPETR vẫn chứa vị trí được tính bằng ma trận đúng. Quan sát mới (ma trận sai) đặt vật ở <i>R</i><sub>z</sub>(<i>θ</i>)<i>p</i>, còn bộ nhớ “đề xuất” vật ở <i>p</i>. Nếu mô hình dung hoà hai nguồn này, độ dời sẽ không nhảy ngay lên <i>rθ</i> mà tăng dần qua vài khung khi bộ nhớ được làm mới. Ngược lại, khi ma trận đúng trở lại, bộ nhớ chứa các vị trí sai sẽ kéo lỗi kéo dài thêm một thời gian. Ngoài ra, khi vị trí dự đoán trôi dần qua các khung, mô hình có thể giải thích độ trôi đó như vận tốc của vật; điều này ảnh hưởng trực tiếp tới cách thiết kế bộ giám sát (Mục 4.2).</p>
+
+<h2 id="s3-6">3.6. Các dự đoán kiểm chứng được</h2>
+<p>Từ các phân tích trên, báo cáo đưa ra 5 dự đoán, sẽ được đối chiếu với thực nghiệm ở Chương 6:</p>
+<ul>
+<li><b>P1.</b> Mức giảm mAP tăng nhanh theo góc lệch; lệch 5° ở cả 6 camera làm mất một phần lớn mAP.</li>
+<li><b>P2.</b> Sai số tập trung ở vị trí: mATE tăng mạnh, còn mAOE chỉ tăng không quá <i>θ</i>.</li>
+<li><b>P3.</b> Lớp có bán kính đánh giá nhỏ (30 m) giữ AP tốt hơn lớp có bán kính lớn (50 m).</li>
+<li><b>P4.</b> Lệch một camera chỉ ảnh hưởng khoảng một phần sáu số vật, nên mất ít mAP hơn nhiều so với lệch cả 6 camera.</li>
+<li><b>P5.</b> Bộ nhớ làm lỗi tăng dần khi lệch bắt đầu và giảm dần (không biến mất ngay) khi lệch kết thúc.</li>
+</ul>
+
+<!-- ============================================================ CHƯƠNG 4 -->
+<h1 id="c4" data-c="4"><span class="nhan">Chương 4</span>Phương pháp</h1>
+
+<h2 id="s4-1">4.1. Tổng quan bộ giám sát</h2>
+<p>Bộ giám sát được thiết kế với ba ràng buộc: (1) chỉ dùng đầu ra của mô hình (các hộp 3D, lớp, điểm tin cậy, vận tốc) và tư thế của xe; (2) không huấn luyện thêm gì, để gắn được vào mô hình khác; (3) chạy được trên CPU với chi phí không đáng kể. Hình [[fig:luong]] tóm tắt luồng xử lý: mỗi khung, các vật đứng yên được ghép với khung trước; từ các cặp này, hai nhánh chạy song song. H1 theo dõi phần xoay chung của mọi vật để bắt lệch đột ngột. H2 ước lượng góc lệch của từng camera bằng hồi quy. Ở chế độ ngoại tuyến, góc ước lượng trên cả cảnh được dùng để sửa ma trận.</p>
+<<fig:luong|Sơ đồ khối của bộ giám sát và vòng sửa calibration (nét đứt)>>
+
+<h2 id="s4-2">4.2. Ghép cặp vật đứng yên giữa hai khung</h2>
+<p>Ý tưởng cơ bản: một vật đứng yên trong thế giới thì vị trí toàn cục của nó không đổi. Nếu ma trận camera đúng, vị trí toàn cục mà mô hình dự đoán cho vật đó ở hai khung liên tiếp phải trùng nhau (sai khác chỉ do nhiễu). Nếu ma trận sai, sai khác sẽ có cấu trúc. Các quy tắc ghép cặp như sau:</p>
+<ul>
+<li>Chỉ dùng dự đoán có điểm tin cậy ≥ 0,3.</li>
+<li>Chỉ dùng vật mà mô hình dự đoán là đứng yên: tốc độ dự đoán ≤ 1 m/s ở cả hai khung.</li>
+<li>Ghép tham lam theo điểm tin cậy giảm dần: mỗi vật ở khung <i>t</i>−1 được ghép với vật cùng lớp gần nhất ở khung <i>t</i> (theo vị trí toàn cục), nếu cách nhau dưới 4 m; mỗi vật chỉ được ghép một lần.</li>
+<li>Chỉ giữ cặp có khoảng cách tới xe trong khoảng 6–45 m (H2) hoặc 8–45 m (H1): vật quá gần có góc phương vị nhạy với nhiễu, vật quá xa thì dự đoán kém tin cậy.</li>
+<li>Bỏ khung mà xe di chuyển dưới 1 m so với khung trước (nhánh H2), vì khi đó tín hiệu bằng 0 (Mục 4.3).</li>
+</ul>
+<p><b>Không đẩy vị trí theo vận tốc dự đoán.</b> Phiên bản đầu của bộ giám sát dùng cả vật động, đẩy vị trí ở khung trước tới khung sau bằng vận tốc dự đoán. Trên nuScenes-mini, phiên bản này gần như không phát hiện được gì (1/2 cảnh ở lệch 5°). Phân tích tín hiệu theo khung cho thấy nguyên nhân: khi camera lệch, vị trí dự đoán trôi dần do bộ nhớ, và mô hình giải thích độ trôi đó thành vận tốc của vật. Đẩy vị trí theo vận tốc ấy làm triệt tiêu chính tín hiệu cần đo. Vì vậy phiên bản cuối chỉ dùng vật đứng yên và không đẩy theo vận tốc.</p>
+<div class="tt-alg"><<alg:ghep|Ghép cặp vật đứng yên và tính tín hiệu cho một khung>>
+<ol>
+<li><span class="kw">Vào:</span> dự đoán <i>P</i> (khung <i>t</i>−1), <i>Q</i> (khung <i>t</i>), tư thế (<i>R</i><sub>t</sub>, <i>e</i><sub>t</sub>), <i>e</i><sub>t−1</sub></li>
+<li><i>v</i> ← <i>R</i><sub>t</sub><sup>⊤</sup>(<i>e</i><sub>t−1</sub> − <i>e</i><sub>t</sub>); <span class="kw">nếu</span> ‖<i>v</i>‖ &lt; 1 m <span class="kw">thì trả về</span> rỗng</li>
+<li><i>P</i>, <i>Q</i> ← các dự đoán có điểm ≥ 0,3 và tốc độ ≤ 1 m/s</li>
+<li><span class="kw">với mỗi</span> <i>p</i> ∈ <i>P</i> theo điểm tin cậy giảm dần:</li>
+<li class="l2"><i>q</i> ← vật cùng lớp, chưa dùng, gần <i>p</i> nhất trong <i>Q</i> (khoảng cách toàn cục &lt; 4 m); <span class="kw">nếu không có thì</span> bỏ qua</li>
+<li class="l2"><i>a</i> ← <i>R</i><sub>t</sub><sup>⊤</sup>(<i>g</i><sub>p</sub> − <i>e</i><sub>t</sub>), <i>b</i> ← <i>R</i><sub>t</sub><sup>⊤</sup>(<i>g</i><sub>q</sub> − <i>e</i><sub>t</sub>); <i>r</i> ← ‖<i>b</i>‖</li>
+<li class="l2"><span class="kw">nếu</span> <i>r</i> ∉ [6, 45] m <span class="kw">thì</span> bỏ qua; <i>k</i> ← camera nhìn thấy <i>b</i></li>
+<li class="l2"><i>δ</i> ← atan2(<i>b</i>) − atan2(<i>a</i>) (đưa về (−π, π]); <i>x</i> ← <i>b</i>·<i>v</i> / <i>r</i><sup>2</sup></li>
+<li class="l2">thêm (<i>δ</i>, <i>x</i>, <i>k</i>) vào danh sách</li>
+<li><span class="kw">Ra:</span> danh sách các bộ (<i>δ</i><sub>i</sub>, <i>x</i><sub>i</sub>, <i>k</i>(<i>i</i>))</li>
+</ol></div>
+
+<h2 id="s4-3">4.3. Dẫn giải tín hiệu hình học</h2>
+<p>Xét một vật đứng yên ở vị trí toàn cục <i>g</i>. Tại khung <i>t</i>, xe có tư thế (<i>R</i><sub>t</sub>, <i>e</i><sub>t</sub>). Vị trí đúng của vật trong hệ toạ độ xe là <i>q</i><sub>t</sub>, và vector chuyển động <i>v</i> được định nghĩa theo ([[eq:pose]]); <i>v</i> chỉ từ vị trí xe hiện tại về vị trí xe ở khung trước, biểu diễn trong hệ toạ độ xe hiện tại.</p>
+<<eq:pose>>
+<p><b>Trường hợp lệch đã có từ trước (lệch ổn định).</b> Giả sử ở cả hai khung, mô hình đặt vật ở <i>R</i><sub>θ</sub> nhân với vị trí đúng (viết tắt <i>R</i><sub>θ</sub> = <i>R</i><sub>z</sub>(<i>θ</i>)). Đưa cả hai dự đoán về hệ toạ độ của khung <i>t</i>: dự đoán ở khung <i>t</i> là <i>b</i>; dự đoán ở khung <i>t</i>−1, sau khi đổi hệ toạ độ, là <i>a</i>. Khi xe không đổi hướng giữa hai khung, vị trí đúng ở khung trước là <i>q</i><sub>t</sub> − <i>v</i> (trong hệ của khung <i>t</i>), nên ta có ([[eq:ab]]).</p>
+<<eq:ab>>
+<p>Nếu không lệch (<i>θ</i> = 0) thì <i>b</i> = <i>a</i>: hai dự đoán trùng nhau như mong đợi. Khi có lệch, hai dự đoán cách nhau một vector (<i>R</i><sub>θ</sub> − <i>I</i>)<i>v</i>, <b>giống nhau cho mọi vật</b> và tỉ lệ với quãng đường xe đi. Nói cách khác, lệch calibration làm thế giới đứng yên “trượt” theo phương vuông góc với hướng đi của xe. Khi xe đứng yên (<i>v</i> = 0), không có tín hiệu nào, đó là lý do phải bỏ các khung xe di chuyển dưới 1 m. Nếu xe có đổi hướng giữa hai khung, phần xoay thêm này tác động như nhau lên mọi vật và các phép xoay 2D giao hoán với nhau, nên nó chỉ góp thêm một thành phần xoay chung.</p>
+<p>Thay vì dùng trực tiếp vector <i>b</i> − <i>a</i> (phụ thuộc vào vị trí vật), ta dùng độ lệch góc phương vị <i>δ</i><sub>i</sub> của vật <i>i</i>. Với thay đổi nhỏ, độ lệch góc bằng tích có hướng chia bình phương khoảng cách. Dùng <i>p</i> × <i>Jv</i> = <i>p</i>·<i>v</i>, ta được ([[eq:delta]]), trong đó <i>φ</i><sub>i</sub> là góc giữa hướng tới vật và vector <i>v</i>, còn <i>c</i> gom mọi thành phần xoay chung của cả khung (đổi hướng của xe chưa được bù hết, hoặc góc lệch thay đổi giữa hai khung).</p>
+<<eq:delta>>
+<p>Công thức ([[eq:delta]]) là nền tảng của bộ giám sát. Ba hệ quả trực tiếp:</p>
+<ol>
+<li><b>Vật phía trước và phía sau trôi ngược chiều.</b> Xe đi tới thì <i>v</i> hướng về phía sau, nên vật phía sau có <i>x</i><sub>i</sub> &gt; 0 và vật phía trước có <i>x</i><sub>i</sub> &lt; 0; vật ở hai bên có <i>x</i><sub>i</sub> ≈ 0. Hệ số góc theo <i>x</i><sub>i</sub> chính là <i>θ</i>.</li>
+<li><b>Tín hiệu nhỏ.</b> Ở 2 khung mỗi giây, xe chạy 18 km/h đi được 2,5 m giữa hai khung. Với vật cách 20 m, chênh lệch <i>δ</i> giữa vật phía trước và phía sau chỉ khoảng 1,25° khi lệch 5° ([[eq:tin_hieu]]), trong khi sai số vị trí trung bình của mô hình (mATE 0,62 m) tương ứng với dao động góc cỡ 0,62/20 rad ≈ 1,8° ở cùng khoảng cách. Tín hiệu của một cặp nhỏ hơn nhiễu; phải gộp nhiều cặp và nhiều khung.</li>
+<li><b>Lệch đột ngột cho tín hiệu khác.</b> Ở khung đầu tiên bị lệch, dự đoán ở khung trước đúng còn ở khung sau bị xoay, nên <i>a</i> = <i>q</i><sub>t</sub>, <i>b</i> = <i>R</i><sub>θ</sub><i>q</i><sub>t</sub> và <i>δ</i><sub>i</sub> = <i>θ</i> cho mọi vật. Thành phần xoay chung <i>c</i> nhảy lên đúng bằng góc lệch. Đây là tín hiệu mà H1 theo dõi.</li>
+</ol>
+<<eq:tin_hieu>>
+<p>Kiểm tra trên dữ liệu giả lập, trong đó dự đoán được xoay đúng 5° quanh xe, bộ ước lượng cho 5,06° và 4,58° trên hai cảnh, xác nhận dẫn giải và cài đặt.</p>
+
+<h2 id="s4-4">4.4. Nhánh H2: ước lượng góc lệch từng camera</h2>
+<p>Mỗi camera <i>k</i> có thể có góc lệch riêng <i>θ</i><sub>k</sub>. Với các cặp trong một khung, ta khớp mô hình tuyến tính ([[eq:hoi_quy]]) với một hệ số tự do <i>c</i> chung và một hệ số góc cho mỗi camera; <i>k</i>(<i>i</i>) là camera nhìn thấy vật <i>i</i>.</p>
+<<eq:hoi_quy>>
+<p>Hệ số tự do phải chung cho cả xe. Nếu khớp riêng từng camera, mọi vật của một camera nằm cùng một phía nên <i>x</i><sub>i</sub> gần như không đổi, và <i>c</i> với <i>θ</i><sub>k</sub> gần như cộng tuyến, không tách được. Khi khớp chung, <i>c</i> được xác định nhờ vật ở mọi phía. Chỉ đưa vào hồi quy những camera có ít nhất 5 cặp. Hệ số được ước lượng bằng bình phương tối thiểu ([[eq:ols]]), với <i>c</i><sub>kk</sub> là phần tử đường chéo tương ứng của <span class="nw">(<i>X</i><sup>⊤</sup><i>X</i>)<sup>−1</sup></span> và <i>m</i> là số tham số. Để chống ngoại lai, sau mỗi lần khớp ta bỏ các cặp có phần dư lớn hơn 3 lần MAD của phần dư, lặp lại hai lần, rồi khớp lần cuối.</p>
+<<eq:ols>>
+<p><b>Gộp theo thời gian.</b> Ước lượng của một khung rất nhiễu, nên ta gộp các khung dùng được gần nhất (cửa sổ <i>𝒲</i> gồm 10 khung) bằng trung bình có trọng số nghịch đảo phương sai ([[eq:gop]]). Phương sai phần dư <i>s</i><sub>t</sub><sup>2</sup> được chặn dưới bởi giá trị sàn <i>s</i><sub>sàn</sub><sup>2</sup> (phân vị 25% trên dữ liệu hiệu chỉnh), để một khung tình cờ có rất ít phần dư không chiếm hết trọng số. Từ đó tính sai số chuẩn và thống kê <i>z</i> ([[eq:z_h2]]).</p>
+<<eq:gop>>
+<<eq:z_h2>>
+<p>H2 báo động cho camera <i>k</i> khi |<i>z</i><sub>k</sub>| vượt ngưỡng <i>h</i><sub>2</sub>, với điều kiện đã có ít nhất 4 khung dùng được và SE<sub>k</sub> ≤ 1°. Camera báo động đầu tiên được coi là camera bị lệch; <i>θ̂</i><sub>k</sub> là góc ước lượng.</p>
+<div class="tt-alg"><<alg:h2|Nhánh H2 cho một cảnh>>
+<ol>
+<li><span class="kw">với mỗi</span> khung <i>t</i>:</li>
+<li class="l2"><span class="kw">nếu</span> khung nằm trong đoạn rẽ gắt hoặc 4 khung sau đó <span class="kw">thì</span> bỏ qua (Mục 4.6)</li>
+<li class="l2">lấy danh sách (<i>δ</i><sub>i</sub>, <i>x</i><sub>i</sub>, <i>k</i>(<i>i</i>)) từ Thuật toán [[alg:ghep]]</li>
+<li class="l2">giữ camera có ≥ 5 cặp; dựng ma trận <i>X</i> = [1, <i>x</i><sub>i</sub>·𝟙(<i>k</i>(<i>i</i>) = <i>k</i>)]</li>
+<li class="l2">lặp 2 lần: khớp OLS, bỏ cặp có |phần dư| &gt; 3 · 1,4826 · median|phần dư|</li>
+<li class="l2">khớp lần cuối; lưu (<i>θ</i><sub>k,t</sub>, <i>c</i><sub>kk,t</sub>, <i>s</i><sub>t</sub><sup>2</sup>) cho từng camera</li>
+<li class="l2"><span class="kw">với mỗi</span> camera <i>k</i>: gộp 10 khung gần nhất theo ([[eq:gop]]), tính SE<sub>k</sub>, <i>z</i><sub>k</sub> theo ([[eq:z_h2]])</li>
+<li class="l3"><span class="kw">nếu</span> |<i>z</i><sub>k</sub>| &gt; <i>h</i><sub>2</sub>, đủ 4 khung và SE<sub>k</sub> ≤ 1° <span class="kw">thì</span> báo động (camera <i>k</i>, <i>θ̂</i><sub>k</sub>)</li>
+</ol></div>
+
+<h2 id="s4-5">4.5. Nhánh H1: phát hiện lệch đột ngột bằng CUSUM</h2>
+<p>H2 cần nhiều khung để gộp đủ thông tin. Với lệch xảy ra đột ngột (ví dụ va chạm), có một tín hiệu mạnh hơn: tại khung bắt đầu lệch, mọi vật đứng yên cùng xoay đi góc <i>θ</i> (Mục 4.3). H1 lấy trung vị <i>m</i><sub>t</sub> của các <i>δ</i><sub>i</sub> trong khung, chuẩn hoá theo số cặp <i>n</i><sub>t</sub> (chặn ở 30 để vài khung đông vật không lấn át) và theo thang đo <i>σ̂</i> ước lượng bằng MAD trên dữ liệu hiệu chỉnh, rồi cắt ở ±4 để chống ngoại lai ([[eq:h1_z]]).</p>
+<<eq:h1_z>>
+<p>Chuỗi <i>z</i><sub>t</sub> được đưa vào CUSUM hai phía ([[eq:cusum_ly_thuyet]]) với <i>k</i> = 0,5. Báo động khi một trong hai thống kê vượt <i>h</i><sub>1</sub>. Góc ước lượng của H1 là tổng các trung vị từ lần gần nhất thống kê bằng 0 (thời điểm <i>τ</i><sub>0</sub>) tới lúc báo động ([[eq:h1_bao]]); dấu của góc cho biết camera xoay theo chiều nào.</p>
+<<eq:h1_bao>>
+<p>H1 không thấy lệch có sẵn từ đầu cảnh, vì khi đó không có bước nhảy nào; trường hợp này do H2 xử lý. Do bộ nhớ, bước nhảy thực tế bị trải ra trong khoảng 4 khung (Mục 6.5) thay vì dồn vào một khung, làm H1 yếu đi.</p>
+<div class="tt-alg"><<alg:h1|Nhánh H1 (CUSUM hai phía) cho một cảnh>>
+<ol>
+<li><i>S</i><sup>+</sup> ← 0, <i>S</i><sup>−</sup> ← 0, <i>A</i> ← 0</li>
+<li><span class="kw">với mỗi</span> khung <i>t</i> có ít nhất 3 cặp (khoảng cách 8–45 m):</li>
+<li class="l2"><i>m</i><sub>t</sub> ← median<sub>i</sub> <i>δ</i><sub>i,t</sub>; <i>z</i><sub>t</sub> ← clip(<i>m</i><sub>t</sub>√min(<i>n</i><sub>t</sub>, 30)/<i>σ̂</i>, −4, 4)</li>
+<li class="l2"><i>S</i><sup>+</sup> ← max(0, <i>S</i><sup>+</sup> + <i>z</i><sub>t</sub> − <i>k</i>); <i>S</i><sup>−</sup> ← max(0, <i>S</i><sup>−</sup> − <i>z</i><sub>t</sub> − <i>k</i>)</li>
+<li class="l2"><span class="kw">nếu</span> cả hai bằng 0 <span class="kw">thì</span> <i>A</i> ← 0 <span class="kw">ngược lại</span> <i>A</i> ← <i>A</i> + <i>m</i><sub>t</sub></li>
+<li class="l2"><span class="kw">nếu</span> max(<i>S</i><sup>+</sup>, <i>S</i><sup>−</sup>) &gt; <i>h</i><sub>1</sub> <span class="kw">thì</span> báo động với góc ước lượng <i>A</i></li>
+</ol></div>
+
+<h2 id="s4-6">4.6. Lọc khúc cua</h2>
+<p>Khi kiểm tra trên nuScenes-mini, các khung ngay sau một đoạn rẽ gắt có tỉ lệ |<i>z</i>| &gt; 4 cao bất thường: 9,5% trên tập train và 11,1% trên tập val, so với 5,4% và 3,7% ở các khung khác. Hiện tượng có ở cả tập train, nên không phải do chọn theo tập val. Giả thuyết là bộ nhớ của mô hình cần vài khung để “lắng lại” sau khi xe đổi hướng nhanh. Vì vậy H2 bỏ các khung mà xe quay quá 5° so với khung trước và 4 khung ngay sau đó.</p>
+
+<h2 id="s4-7">4.7. Chọn ngưỡng</h2>
+<p>Ngưỡng được chọn trước theo một giao thức cố định để tránh dò trên dữ liệu đánh giá. 150 cảnh val được xếp theo tên; 50 cảnh đầu (một phần ba) dùng làm tập hiệu chỉnh, 100 cảnh còn lại dùng để đánh giá. Ngưỡng của mỗi nhánh bằng 1,2 lần giá trị lớn nhất mà thống kê tương ứng đạt được trên 50 cảnh hiệu chỉnh ở kịch bản không lệch ([[eq:nguong]]), với <i>T</i><sub>s,t</sub> là max(<i>S</i><sup>+</sup>, <i>S</i><sup>−</sup>) cho H1 và |<i>z</i>| cho H2. Ngưỡng thu được là <i>h</i><sub>1</sub> = 58,80 và <i>h</i><sub>2</sub> = 8,96. Hệ số <i>f</i> = 1 là cấu hình chính; các giá trị <i>f</i> khác chỉ dùng để vẽ đường đánh đổi ở Mục 6.6.</p>
+<<eq:nguong>>
+
+<h2 id="s4-8">4.8. Sửa calibration ngoại tuyến</h2>
+<p>Ở chế độ ngoại tuyến, bộ giám sát xem toàn bộ cảnh rồi quyết định có sửa hay không. Với mỗi khung dùng được, H2 cho một ước lượng góc chung của xe <i>θ</i><sub>t</sub>. Góc của cảnh là trung vị của các <i>θ</i><sub>t</sub>, kèm sai số chuẩn tính bằng MAD ([[eq:sua]]). Chỉ sửa khi góc lớn hơn 3 lần sai số chuẩn và có ít nhất 3 khung; khi đó cả 6 ma trận camera được xoay ngược một góc <i>θ̂</i> ([[eq:sua_xoay]]), rồi mô hình được chạy lại trên cả cảnh với ma trận mới.</p>
+<<eq:sua>>
+<<eq:sua_xoay>>
+<p>Phiên bản đầu dùng trung bình có trọng số thay cho trung vị. Phiên bản đó sửa nhầm 31/105 cảnh không lệch, vì vài khung có trọng số rất lớn kéo lệch kết quả. Trung vị cùng với ngưỡng 3 SE khắc phục được vấn đề này (Mục 6.8).</p>
+<div class="tt-alg"><<alg:sua|Sửa calibration ngoại tuyến cho một cảnh>>
+<ol>
+<li>chạy mô hình với ma trận hiện tại; lấy các ước lượng theo khung <i>θ</i><sub>1</sub>, …, <i>θ</i><sub>n</sub> từ H2</li>
+<li><span class="kw">nếu</span> <i>n</i> &lt; 3 <span class="kw">thì</span> giữ nguyên ma trận</li>
+<li><i>θ̂</i> ← median(<i>θ</i><sub>t</sub>); SE ← 1,4826 · MAD(<i>θ</i><sub>t</sub>)/√<i>n</i></li>
+<li><span class="kw">nếu</span> |<i>θ̂</i>| &gt; 3 · SE <span class="kw">thì</span> <i>R</i><sub>i</sub> ← <i>R</i><sub>z</sub>(−<i>θ̂</i>)<i>R</i><sub>i</sub> cho cả 6 camera, chạy lại mô hình</li>
+</ol></div>
+
+<h2 id="s4-9">4.9. Đường cơ sở: huấn luyện với nhiễu calibration</h2>
+<p>Để so sánh với hướng “làm mô hình chịu được lệch”, báo cáo tinh chỉnh StreamPETR từ checkpoint gốc theo hai cấu hình giống hệt nhau về lịch huấn luyện: 2 epoch (28.130 bước), batch 2, tốc độ học 2·10<sup>−5</sup> giảm theo cosine. Cấu hình (a) không thêm nhiễu, dùng làm đối chứng để tách ảnh hưởng của việc huấn luyện thêm. Cấu hình (b) thêm nhiễu yaw vào ma trận của từng camera, ở từng khung, độc lập với nhau ([[eq:nhieu_ft]]); nhãn giữ nguyên.</p>
+<<eq:nhieu_ft>>
+
+<h2 id="s4-10">4.10. Chi phí tính toán</h2>
+<p>Mỗi khung, bộ giám sát chỉ xử lý vài chục cặp vật: ghép cặp có độ phức tạp <i>O</i>(|<i>P</i>||<i>Q</i>|) với vài trăm dự đoán, hồi quy có tối đa 7 tham số. Toàn bộ phần ước lượng chạy trên CPU; ước lượng góc cho 1.050 cặp (cảnh, kịch bản) mất khoảng 40 giây, tức chi phí không đáng kể so với chính mô hình 3DOD.</p>
+
+<!-- ============================================================ CHƯƠNG 5 -->
+<h1 id="c5" data-c="5"><span class="nhan">Chương 5</span>Thiết lập thực nghiệm</h1>
+
+<h2 id="s5-1">5.1. Dữ liệu</h2>
+<p>nuScenes [9] gồm 1.000 cảnh lái xe ở Boston và Singapore, mỗi cảnh khoảng 20 giây, ghi bằng 6 camera phủ 360°, một LiDAR và 5 radar. Nhãn 3D có ở tần số 2 Hz (một khung mỗi 0,5 giây). Tập val gồm 150 cảnh với 6.019 khung; mỗi cảnh có 39–41 khung. Tập mini gồm 10 cảnh (8 train, 2 val), dùng cho giai đoạn khả thi và chạy thử huấn luyện. Báo cáo chỉ dùng dữ liệu công khai này.</p>
+
+<h2 id="s5-2">5.2. Mô hình và kiểm tra tái lập</h2>
+<p>Báo cáo dùng checkpoint StreamPETR công khai <span class="ma">stream_petr_r50_flash_704_bs2_seq_428q_nui_60e</span> (ResNet-50, 256×704, 300 + 128 truy vấn, 60 epoch). Trước khi tạo kịch bản lệch, mô hình được chạy lại trên toàn bộ val để kiểm tra môi trường (Bảng [[tab:tai_lap]]).</p>
+<<tab:tai_lap|Kết quả chạy lại StreamPETR trên val so với số công bố>>
+<table><thead><tr><th>Nguồn</th><th class="n">mAP</th><th class="n">NDS</th><th class="n">mATE</th><th class="n">mASE</th><th class="n">mAOE</th><th class="n">mAVE</th><th class="n">mAAE</th></tr></thead><tbody>
+<tr><td>README của mã nguồn (đúng checkpoint)</td><td class="n">44,9</td><td class="n">54,6</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>Bài báo [1], R50 256×704</td><td class="n">45,0</td><td class="n">55,0</td><td class="n">0,613</td><td class="n">0,267</td><td class="n">0,413</td><td class="n">0,265</td><td class="n">0,196</td></tr>
+<tr class="hl"><td>Chạy lại trong dự án</td><td class="n">44,97</td><td class="n">54,63</td><td class="n">0,619</td><td class="n">0,274</td><td class="n">0,420</td><td class="n">0,265</td><td class="n">0,207</td></tr>
+</tbody></table>
+<p>Kết quả khớp với số trong README của đúng checkpoint (cao hơn 0,07 mAP), và khớp tới từng chữ số với một lần chạy độc lập trước đó. So với bài báo, NDS thấp hơn 0,4, chủ yếu do mAAE và mASE; bài báo và README dùng hai lần huấn luyện khác nhau, nên số trong README là mốc đúng để so sánh.</p>
+
+<h2 id="s5-3">5.3. Các kịch bản lệch</h2>
+<p>Báo cáo dùng 9 kịch bản (Bảng [[tab:kich_ban]]). Dấu của góc (±) và camera bị lệch (với kịch bản một camera) được bốc ngẫu nhiên theo từng cảnh, cố định bằng hạt giống để mọi lần chạy dùng cùng một cấu hình. “Khung 20” tương ứng khoảng giây thứ 10 của cảnh.</p>
+<<tab:kich_ban|Chín kịch bản lệch yaw dùng trong thực nghiệm>>
+<table><thead><tr><th>Mã kịch bản</th><th>Camera bị lệch</th><th class="n">Góc</th><th>Thời điểm lệch</th><th>Mục đích</th></tr></thead><tbody>
+<tr><td class="ma">goc</td><td>không</td><td class="n">0°</td><td>–</td><td>Mốc so sánh, đo báo nhầm</td></tr>
+<tr><td class="ma">mot_cam_2</td><td>1 camera ngẫu nhiên</td><td class="n">±2°</td><td>từ khung 20</td><td>Va chạm nhẹ một camera</td></tr>
+<tr><td class="ma">mot_cam_5</td><td>1 camera ngẫu nhiên</td><td class="n">±5°</td><td>từ khung 20</td><td>Va chạm một camera</td></tr>
+<tr><td class="ma">dot_ngot_1</td><td>cả 6</td><td class="n">±1°</td><td>từ khung 20</td><td>Lệch đột ngột, góc rất nhỏ</td></tr>
+<tr><td class="ma">dot_ngot_2</td><td>cả 6</td><td class="n">±2°</td><td>từ khung 20</td><td>Lệch đột ngột</td></tr>
+<tr><td class="ma">dot_ngot_5</td><td>cả 6</td><td class="n">±5°</td><td>từ khung 20</td><td>Lệch đột ngột, góc lớn</td></tr>
+<tr><td class="ma">tam_thoi_5</td><td>cả 6</td><td class="n">±5°</td><td>chỉ khung 15–19</td><td>Lệch thoáng qua; đo quán tính</td></tr>
+<tr><td class="ma">co_san_2</td><td>cả 6</td><td class="n">±2°</td><td>từ đầu cảnh</td><td>Lắp sai sẵn</td></tr>
+<tr><td class="ma">co_san_5</td><td>cả 6</td><td class="n">±5°</td><td>từ đầu cảnh</td><td>Lắp sai sẵn, góc lớn</td></tr>
+</tbody></table>
+<p>Các kịch bản “cả 6 camera” tương ứng với trường hợp cả cụm cảm biến bị xoay so với thân xe, hoặc với sai số yaw chung của tư thế xe. Các kịch bản một camera tương ứng với một camera bị va lệch riêng.</p>
+
+<h2 id="s5-4">5.4. Giao thức đánh giá</h2>
+<p><b>Độ chính xác 3D:</b> mAP, NDS và 5 sai số của nuScenes, tính trên toàn bộ 150 cảnh val cho mỗi kịch bản. Tỉ lệ “giữ được” là mAP của kịch bản chia cho mAP khi không lệch.</p>
+<p><b>Bộ giám sát:</b> tính trên 100 cảnh đánh giá (không dùng 50 cảnh hiệu chỉnh), với các chỉ số:</p>
+<ul>
+<li><b>Phát hiện:</b> số cảnh có lệch mà bộ giám sát báo động sau thời điểm bắt đầu lệch.</li>
+<li><b>Độ trễ:</b> số khung từ lúc bắt đầu lệch (khung 0 với kịch bản có sẵn, khung 20 hoặc 15 với các kịch bản khác) tới lúc báo động.</li>
+<li><b>Báo nhầm:</b> số cảnh không lệch có báo động, quy đổi ra số lần mỗi giờ lái (100 cảnh tương ứng khoảng 33 phút).</li>
+<li><b>Báo trước khi lệch:</b> báo động trong phần cảnh trước thời điểm lệch; đây cũng là báo nhầm.</li>
+<li><b>Đúng dấu, đúng camera:</b> trong các ca báo động, dấu của góc ước lượng có khớp góc thật không, và (với kịch bản một camera) camera báo động có đúng là camera bị lệch không.</li>
+</ul>
+<p><b>Sửa calibration:</b> chạy lại mô hình với ma trận đã sửa trên toàn bộ 150 cảnh, so mAP, NDS, mATE với trước khi sửa; đồng thời so dự đoán theo từng khung với dự đoán của mô hình khi calibration đúng (độ dời hộp).</p>
+
+<h2 id="s5-5">5.5. Hạ tầng và chi phí</h2>
+<p>Đánh giá trên val và tinh chỉnh chạy trên máy thuê theo giờ với 2 GPU RTX 3090. Mỗi kịch bản mất khoảng 31–32 phút suy luận. Lần chạy đầu tiên bị mất toàn bộ kết quả vì máy bị xoá khi tài khoản hết tiền trong đêm, trước khi kết quả được tải về; bốn kịch bản đọc được từ log lúc đó trùng khớp hoàn toàn với lần chạy lại. Bài học được áp dụng cho các lần sau: chuỗi lệnh tự tắt máy khi xong, kéo từng kết quả về ngay khi có, đặt hạn chót cứng theo số tiền còn lại. Lần chạy chính (9 kịch bản) mất khoảng 2 giờ và khoảng 1,1 USD; tinh chỉnh hai cấu hình cùng đánh giá mất khoảng 6,9 giờ máy; tổng chi phí thuê máy cho cả hai giai đoạn khoảng 3,9 USD. Phần ước lượng góc chạy trên CPU của máy cá nhân (khoảng 40 giây); chạy lại mô hình sau khi sửa calibration mất khoảng 27 phút.</p>
+<p>Trước đó, một lần chạy thử huấn luyện trên GPU T4 (nuScenes-mini, 300 bước, batch 1) được dùng để kiểm tra toàn bộ quy trình: lưu và nạp lại checkpoint, đưa nhiễu vào ma trận, đánh giá checkpoint tự huấn luyện. Tốc độ đo được là 0,42–0,45 giây mỗi bước, tương ứng khoảng 200 giờ nếu huấn luyện đầy đủ 60 epoch trên một T4. Vì vậy báo cáo chỉ tinh chỉnh từ checkpoint có sẵn.</p>
+
+<h2 id="s5-6">5.6. Giai đoạn khả thi trên nuScenes-mini</h2>
+<p>Trước khi chạy trên toàn bộ val, bộ giám sát được phát triển và thử trên 2 cảnh val của nuScenes-mini (ngưỡng chọn trên 8 cảnh train). Bảng [[tab:mini]] cho góc ước lượng của H2 ở cuối cảnh với lệch cố định từ đầu cảnh, có và không có bộ nhớ thời gian.</p>
+<<tab:mini|Góc ước lượng H2 (cấp xe) trên 2 cảnh val của nuScenes-mini>>
+<table><thead><tr><th>Lệch thật</th><th class="n">Có bộ nhớ: θ̂ (2 cảnh)</th><th class="n">Báo động (khung)</th><th class="n">Tắt bộ nhớ: θ̂ (2 cảnh)</th></tr></thead><tbody>
+<tr><td>0°</td><td class="n">+0,01°; −0,07°</td><td class="n">không; không</td><td class="n">+0,05°; −1,20°</td></tr>
+<tr><td>1°</td><td class="n">+0,46°; +0,51°</td><td class="n">không; 29</td><td class="n">–</td></tr>
+<tr><td>2°</td><td class="n">+1,18°; +1,13°</td><td class="n">31; 19</td><td class="n">–</td></tr>
+<tr><td>5°</td><td class="n">+3,35°; +2,66°</td><td class="n">15; 11</td><td class="n">+4,34°; +4,27°</td></tr>
+</tbody></table>
+<p>Ba điều rút ra từ giai đoạn này. (1) Góc ước lượng tăng gần tuyến tính theo góc thật và nhất quán giữa hai cảnh, nhưng bị co lại còn khoảng 55–65% khi có bộ nhớ và khoảng 85–87% khi tắt bộ nhớ. (2) Khi chỉ CAM_FRONT lệch 5°, nhánh H2 theo từng camera báo đúng CAM_FRONT ở cả hai cảnh, với góc 3,9–4,3°, tách hẳn khỏi các camera khác (0,5–0,8°). (3) Kết quả trên mini rất khả quan (16/18 lần lệch được phát hiện, không báo nhầm), nhưng chỉ trên 2 cảnh. Mục 6.6 cho thấy con số này lạc quan quá mức, và đó chính là lý do phải đánh giá trên toàn bộ val.</p>
+
+<!-- ============================================================ CHƯƠNG 6 -->
+<h1 id="c6" data-c="6"><span class="nhan">Chương 6</span>Kết quả</h1>
+
+<h2 id="s6-1">6.1. Khảo sát ban đầu: năm mô hình trên nuScenes-mini</h2>
+<p>Để chọn mô hình chính, giai đoạn đầu đo mức suy giảm của 5 mô hình khi lệch yaw 5°, trên nuScenes-mini (Hình [[fig:nam_mo_hinh]]). Bốn mô hình chỉ dùng camera giữ được 50–62% chỉ số; riêng BEVFusion dùng cả LiDAR giữ được 90,5%, vì vị trí vật chủ yếu đến từ LiDAR, vốn không bị lệch. Simple-BEV được đo bằng IoU của lớp xe trên lưới BEV nên không so trực tiếp được về giá trị, nhưng xu hướng giống nhau. Kết luận: mọi mô hình chỉ dùng camera đều bị ảnh hưởng nặng, bất kể thuộc họ BEV dày đặc hay truy vấn thưa. StreamPETR được chọn làm mô hình chính vì có bộ nhớ thời gian (một yếu tố đáng nghiên cứu) và vì đạt độ chính xác cao với chi phí suy luận thấp.</p>
+<<fig:nam_mo_hinh|Tỉ lệ chỉ số giữ được khi lệch yaw 5° của 5 mô hình (nuScenes-mini)>>
+
+<h2 id="s6-2">6.2. Mức suy giảm theo kịch bản</h2>
+<p>Bảng [[tab:kb]] và Hình [[fig:map]] cho kết quả trên toàn bộ 150 cảnh val. Các dự đoán của Chương 3 được xác nhận:</p>
+<<tab:kb|Độ chính xác 3D của StreamPETR trên val theo 9 kịch bản (sắp theo mAP giảm dần)>>
+<<bang:kb>>
+<ul>
+<li><b>P1 (theo góc):</b> lệch có sẵn 2° làm mất 17% mAP, 5° làm mất 50%. Từ 2° lên 5°, mức mất tăng gấp ba.</li>
+<li><b>P2 (vị trí, không phải hướng):</b> ở <span class="ma">co_san_5</span>, mATE tăng gần gấp đôi (0,619 → 1,216 m), còn mAOE chỉ tăng 0,054 rad, nhỏ hơn <i>θ</i> = 0,087 rad đúng như ([[eq:huong]]) dự đoán.</li>
+<li><b>Thời điểm lệch quan trọng:</b> cùng góc 5°, lệch từ khung 20 (nửa cảnh) mất 31% mAP, lệch từ đầu cảnh mất 50%. Lệch thoáng qua chỉ 5 khung (2,5 giây) vẫn làm mất 10% mAP, gần bằng lệch 2° kéo dài nửa cảnh.</li>
+</ul>
+<<fig:map|mAP theo kịch bản; trong ngoặc là tỉ lệ giữ được so với khi không lệch>>
+<p>NDS giảm chậm hơn mAP (54,63 → 38,65 ở <span class="ma">co_san_5</span>, giữ 71%) vì 4 trong 5 sai số thành phần gần như không đổi; chỉ mATE tăng mạnh. Điều này cũng có nghĩa là nếu chỉ nhìn NDS, mức độ nghiêm trọng của lỗi calibration dễ bị đánh giá thấp.</p>
+
+<h2 id="s6-3">6.3. Phân tích theo lớp</h2>
+<<tab:ap|AP theo lớp (%) cho 9 kịch bản, tỉ lệ giữ được ở co_san_5 và bán kính đánh giá của lớp>>
+<<bang:ap>>
+<p>Bảng [[tab:ap]] xác nhận dự đoán P3. Ở <span class="ma">co_san_5</span>, hai lớp có bán kính đánh giá 30 m giữ được nhiều nhất (traffic cone 60%, barrier 55%); ba lớp 40 m giữ được 49–54%; bốn lớp xe lớn 50 m (car, truck, bus, trailer) chỉ giữ được 41–47%. Ngoại lệ là construction vehicle (53%), lớp có AP gốc rất thấp (12,9) nên tỉ lệ kém ổn định. Car, lớp đông nhất, chỉ còn 41% AP. Quan hệ theo bán kính này khó giải thích bằng nguyên nhân nào khác ngoài hình học: lỗi tăng theo khoảng cách, và lớp nào được đánh giá xa hơn thì chịu nhiều lỗi hơn.</p>
+
+<h2 id="s6-4">6.4. Lệch một camera</h2>
+<p>Khi chỉ một camera lệch, mAP giữ được 98% (2°) và 93% (5°). Mức mất ở <span class="ma">mot_cam_5</span> (3,0 mAP) xấp xỉ một phần năm mức mất ở <span class="ma">dot_ngot_5</span> (13,9 mAP), phù hợp với P4 nếu tính đến việc các camera không chia đều số vật (camera trước và sau thường thấy nhiều vật hơn camera bên). Hệ quả thực tiễn quan trọng: <b>lỗi ở một camera gần như vô hình trong chỉ số tổng hợp</b>. Một xe có camera bị va lệch 5° vẫn cho mAP chỉ thấp hơn 7%, nhưng mọi vật trong vùng nhìn của camera đó bị đặt sai, có khi tới vài mét. Không thể dựa vào chỉ số tổng hợp để biết có lỗi; cần một cơ chế giám sát riêng.</p>
+
+<h2 id="s6-5">6.5. Quán tính của bộ nhớ thời gian</h2>
+<p>Để kiểm chứng P5, dự đoán theo từng khung ở các kịch bản lệch được so với dự đoán của chính mô hình khi calibration đúng, trên hơn 100 cảnh. Hình [[fig:quan_tinh]] cho độ dời trung bình của hộp theo chỉ số khung.</p>
+<<fig:quan_tinh|Độ dời trung bình của hộp so với khi không lệch, theo khung (trung bình trên các cảnh)>>
+<p>Hai hiện tượng thấy rõ. <b>Khi bắt đầu lệch</b>, độ dời không nhảy ngay lên mức ổn định mà tăng dần trong khoảng 4 khung: 0,77 m ở khung đầu, 1,60 m sau 4 khung, rồi tiếp tục nhích lên chậm tới khoảng 1,8 m. <b>Khi lệch kết thúc</b> (kịch bản <span class="ma">tam_thoi_5</span>, ma trận đúng trở lại ở khung 20), lỗi giảm dần: 0,83 m ở khung 20, 0,45 m ở khung 22, 0,22 m ở khung 25, và dưới 0,1 m sau khung 30. Tức lỗi kéo dài thêm khoảng 2–3 giây sau khi nguyên nhân đã hết.</p>
+<p>Quán tính này có hai mặt. Nó giải thích vì sao lệch thoáng qua 2,5 giây lại gây hại tương đương lệch 2° kéo dài: lỗi tồn tại lâu hơn nhiều so với thời gian lệch. Nó cũng làm khó bộ giám sát: bước nhảy mà H1 cần bị trải ra qua 4 khung, và độ dời ở trạng thái ổn định bị kéo về phía vị trí cũ, làm H2 ước lượng thiếu góc (Mục 6.7).</p>
+
+<h2 id="s6-6">6.6. Hiệu năng bộ giám sát</h2>
+<p>Bảng [[tab:gs]] cho kết quả trên 100 cảnh đánh giá với ngưỡng chính (<i>f</i> = 1). Trên 100 cảnh không lệch, bộ giám sát báo nhầm 1 cảnh, tương đương khoảng 1,8 lần mỗi giờ lái, và không lần nào báo trước khi lệch xảy ra.</p>
+<<tab:gs|Hiệu năng bộ giám sát trên 100 cảnh đánh giá (ngưỡng chính f = 1)>>
+<<bang:gs>>
+<p><b>Khi đã báo thì gần như luôn đúng.</b> Trong 145 ca báo động có góc ước lượng, 140 ca đúng dấu (97%). Ở các kịch bản một camera, camera báo động đúng là camera bị lệch ở 6/8 ca (5°) và 3/5 ca (2°).</p>
+<p><b>Nhưng phần lớn ca lệch bị bỏ sót.</b> Tổng cộng chỉ 148/800 ca lệch được phát hiện (18%). Tỉ lệ phát hiện cao nhất ở <span class="ma">co_san_5</span> (38%), thấp nhất ở các kịch bản một camera (5–8%). Lệch có sẵn được phát hiện chậm hơn (trung vị 20–23 khung, tức 10–11 giây) so với lệch đột ngột (9–11 khung), vì H2 cần thời gian tích luỹ.</p>
+<<fig:tre|Độ trễ phát hiện của từng ca theo kịch bản; vạch đứng là trung vị>>
+<p>Hình [[fig:tre]] cho phân bố đầy đủ của độ trễ. Với lệch đột ngột 5°, nhiều ca được phát hiện trong 1–6 khung (0,5–3 giây). Với lệch có sẵn, độ trễ trải rộng từ 4 tới 39 khung, nghĩa là nhiều ca chỉ được phát hiện ở cuối cảnh, khi đã tích luỹ gần đủ 40 khung. Bảng phân vị đầy đủ ở Phụ lục (Bảng [[tab:tre]]).</p>
+<p><b>Nhánh nào báo trước.</b> Trong 148 ca phát hiện, H2 báo trước ở 145 ca; H1 chỉ báo trước ở 3 ca (2 ca <span class="ma">co_san_5</span> và 1 ca <span class="ma">dot_ngot_5</span>); ca báo nhầm duy nhất cũng đến từ H2. Như vậy trên toàn bộ val, H1 gần như không đóng góp. Kết quả này ngược với kỳ vọng ban đầu rằng H1 sẽ bắt nhanh lệch đột ngột. Lý do là quán tính của bộ nhớ (Mục 6.5): bước nhảy của <i>c</i> bị trải ra qua nhiều khung, mỗi khung chỉ còn một phần nhỏ của <i>θ</i>, trong khi ngưỡng <i>h</i><sub>1</sub> phải đủ cao để không báo nhầm trên các cảnh có nhiều dao động tự nhiên.</p>
+<h3>Đường đánh đổi</h3>
+<p>Có thể hạ ngưỡng để phát hiện nhiều hơn không? Bảng [[tab:danh_doi]] và Hình [[fig:danh_doi]] cho kết quả khi nhân ngưỡng với hệ số <i>f</i> từ 0,5 tới 2.</p>
+<<tab:danh_doi|Đánh đổi giữa báo nhầm và phát hiện khi nhân ngưỡng với hệ số f>>
+<<bang:danh_doi>>
+<<fig:danh_doi|Đường đánh đổi: tỉ lệ phát hiện theo số cảnh báo nhầm khi thay đổi f>>
+<p>Hạ ngưỡng không cứu được tình hình. Ở <i>f</i> = 0,5, tỉ lệ phát hiện chỉ tăng lên 33% trong khi báo nhầm lên 26/100 cảnh (khoảng 47 lần mỗi giờ) và có 60 lần báo trước khi lệch xảy ra. Ngay cả <i>f</i> = 0,9 đã có 5 cảnh báo nhầm. Đường đánh đổi khá dốc ở phía báo nhầm thấp, cho thấy thống kê của các cảnh không lệch có đuôi dài: một số ít cảnh có dao động tự nhiên lớn tương đương tín hiệu lệch. Đây là giới hạn của tín hiệu, không phải của cách chọn ngưỡng.</p>
+<h3>So với giai đoạn mini</h3>
+<p>Trên 2 cảnh của nuScenes-mini, bộ giám sát phát hiện 16/18 lần lệch; trên 100 cảnh val, con số tương ứng là 18%. Khoảng cách này cho thấy đánh giá trên vài cảnh có thể sai lệch rất xa: hai cảnh mini là cảnh xe chạy đều, nhiều vật đứng yên, trong khi val có nhiều cảnh xe đứng chờ, ít vật đứng yên, trời mưa hoặc ban đêm.</p>
+
+<h2 id="s6-7">6.7. Chất lượng ước lượng góc</h2>
+<p>Bộ giám sát có thể bỏ sót, nhưng góc ước lượng trên cả cảnh có đáng tin không? Bảng [[tab:uoc]] tổng hợp góc ước lượng ở cấp cảnh (trung vị theo khung) cho các kịch bản lệch có sẵn, sau khi nhân với dấu của góc thật để gộp hai chiều lệch. Hình [[fig:hist]] cho phân bố.</p>
+<<tab:uoc|Góc ước lượng ở cấp cảnh (đã nhân với dấu góc thật) trên 150 cảnh val>>
+<<bang:uoc>>
+<<fig:hist|Phân bố góc ước lượng của từng cảnh với lệch 0°, 2°, 5° từ đầu cảnh>>
+<p>Ba nhận xét. Thứ nhất, khoảng hai phần ba số cảnh có đủ khung để ước lượng (95–97/150); các cảnh còn lại có xe đứng yên quá lâu hoặc quá ít vật đứng yên. Thứ hai, ước lượng phân tách rõ ba mức lệch: trung vị −0,13° khi không lệch, 1,48° khi lệch 2°, 3,50° khi lệch 5°, và đúng dấu ở 92% (2°) và 96% (5°) số cảnh. Thứ ba, ước lượng bị co lại một cách có hệ thống ([[eq:co]]).</p>
+<<eq:co>>
+<p>Hệ số co khoảng 0,7 ổn định giữa hai mức lệch, và cùng chiều với kết quả trên mini (0,55–0,65 khi có bộ nhớ, 0,85–0,87 khi tắt bộ nhớ). Giải thích hợp lý nhất là bộ nhớ thời gian kéo vị trí dự đoán về phía vị trí cũ, nên mô hình chỉ “xoay theo” ma trận một phần. Ở kịch bản một camera (<span class="ma">mot_cam_5</span>), ước lượng ở cấp xe gần 0 (trung vị 0,29°), đúng như mong đợi: phần lớn vật thuộc 5 camera không lệch.</p>
+
+<h2 id="s6-8">6.8. Sửa calibration ngoại tuyến</h2>
+<p>Bảng [[tab:sua]] cho kết quả khi dùng góc ước lượng để sửa ma trận rồi chạy lại mô hình trên toàn bộ 150 cảnh.</p>
+<<tab:sua|Kết quả trước và sau khi sửa calibration ngoại tuyến (150 cảnh val)>>
+<table><thead><tr><th>Kịch bản</th><th class="n">Cảnh được sửa</th><th class="n">mAP trước → sau</th><th class="n">NDS trước → sau</th><th class="n">mATE trước → sau (m)</th></tr></thead><tbody>
+<tr><td class="ma">goc</td><td class="n">6/150</td><td class="n">44,97 → 44,97</td><td class="n">54,63 → 54,63</td><td class="n">0,619 → 0,620</td></tr>
+<tr><td class="ma">co_san_2</td><td class="n">52/150</td><td class="n">37,14 → 38,77</td><td class="n">48,33 → 50,16</td><td class="n">0,850 → 0,754</td></tr>
+<tr class="hl"><td class="ma">co_san_5</td><td class="n">75/150</td><td class="n">22,43 → 30,37</td><td class="n">38,65 → 44,33</td><td class="n">1,216 → 0,910</td></tr>
+</tbody></table>
+<p>Ở lệch 5°, mAP tăng 7,94 điểm, tức lấy lại khoảng 35% phần đã mất ([[eq:hoi_phuc]]); tỉ lệ giữ được tăng từ 50% lên 68%. Ở lệch 2°, mAP tăng 1,63 điểm. Quan trọng không kém, trên 150 cảnh không lệch, chỉ 6 cảnh bị sửa (với góc nhỏ), và mAP không đổi. Ngưỡng 3 SE được đặt trước, không dò trên tập đánh giá.</p>
+<<eq:hoi_phuc>>
+<p>Trong 75 cảnh được sửa ở <span class="ma">co_san_5</span>, 74 cảnh được xoay đúng chiều. Toàn bộ mức tăng đến từ các cảnh này: độ dời hộp trung bình của chúng giảm từ 1,73 m xuống 0,64 m, trong khi 75 cảnh không được sửa vẫn có độ dời 1,82 m. Hình [[fig:lieu]] chia các cảnh được sửa theo góc lệch còn lại sau khi sửa: lệch còn lại càng nhỏ thì độ dời càng nhỏ, từ 0,17 m (còn dưới 1°) tới 1,71 m (còn trên 3°). Quan hệ liều–đáp ứng rõ ràng này cho thấy mức hồi phục bị giới hạn bởi độ chính xác của góc ước lượng, mà độ chính xác đó lại bị giới hạn bởi hệ số co ở Mục 6.7.</p>
+<<fig:lieu|Độ dời hộp trung bình sau khi sửa, theo góc lệch còn lại (co_san_5)>>
+<p>Ví dụ cụ thể: cảnh scene-0625 (trời mưa) có độ dời 1,80 m khi lệch, giảm còn 0,39 m sau khi sửa, gần với mức 0,28 m khi calibration đúng; cảnh scene-0911 giảm từ 2,13 m xuống 0,22 m. Với cảnh scene-0911, số lượt vật được phát hiện đúng là 668 khi calibration đúng, 300 khi lệch 5°, và 669 sau khi sửa (góc ước lượng +5,06° so với góc thật +5°). Phiên bản đầu dùng trung bình có trọng số đã sửa nhầm 31/105 cảnh không lệch; phiên bản dùng trung vị giảm con số này xuống 6/150.</p>
+
+<h2 id="s6-9">6.9. Huấn luyện với nhiễu calibration</h2>
+<p>Lần chạy thử trên nuScenes-mini (300 bước) không cho thấy tác dụng của nhiễu: tỉ lệ giữ được ở 5° là 54,8% với checkpoint gốc, 52,1% với tinh chỉnh không nhiễu và 51,9% với tinh chỉnh có nhiễu. Với ngân sách nhỏ như vậy, kết quả này chỉ chứng minh mã chạy đúng. Bảng [[tab:ft]] cho kết quả tinh chỉnh đầy đủ 2 epoch trên tập train của nuScenes, đánh giá trên toàn bộ val.</p>
+<<tab:ft|mAP / NDS / mATE của mô hình gốc và hai bản tinh chỉnh trên val>>
+<table><thead><tr><th>Kịch bản</th><th class="n">Gốc</th><th class="n">(a) không nhiễu</th><th class="n">(b) nhiễu ±5°</th><th class="n">(b) − gốc (mAP)</th></tr></thead><tbody>
+<tr><td class="ma">goc</td><td class="n">44,97 / 54,63 / 0,619</td><td class="n">44,88 / 54,51 / 0,624</td><td class="n">43,43 / 53,29 / 0,646</td><td class="n">−1,54</td></tr>
+<tr><td class="ma">co_san_2</td><td class="n">37,14 / 48,33 / 0,850</td><td class="n">36,90 / 48,20 / 0,846</td><td class="n">35,86 / 47,42 / 0,855</td><td class="n">−1,28</td></tr>
+<tr><td class="ma">co_san_5</td><td class="n">22,43 / 38,65 / 1,216</td><td class="n">22,32 / 38,59 / 1,223</td><td class="n">21,98 / 38,61 / 1,183</td><td class="n">−0,45</td></tr>
+<tr><td class="ma">mot_cam_5</td><td class="n">41,98 / 52,43 / 0,666</td><td class="n">41,95 / 52,40 / 0,668</td><td class="n">41,39 / 51,74 / 0,685</td><td class="n">−0,59</td></tr>
+</tbody></table>
+<p>Bản (a) gần như trùng với mô hình gốc (chênh tối đa 0,24 mAP), nên mọi khác biệt của bản (b) đến từ nhiễu. Bản (b) kém hơn ở mọi kịch bản: mất 1,54 mAP khi không lệch; ở lệch 5° chỉ giảm mATE một chút (1,216 → 1,183) mà mAP vẫn không tăng. Tỉ lệ giữ được ở 5° gần như không đổi (50,6% so với 49,9%). Mô hình không học được cách bù lệch.</p>
+<p>Nhiễu khi huấn luyện còn làm hại bộ giám sát. Với ngưỡng hiệu chỉnh lại cho từng mô hình theo cùng giao thức, trên 3 kịch bản lệch (300 ca), Bảng [[tab:ft_gs]] cho thấy ở cùng mức báo nhầm 1/100, bản (b) chỉ phát hiện 18% so với 25% của mô hình gốc. Bản (a) phát hiện nhiều hơn chỉ vì ngưỡng H1 chọn ra thấp hơn (41,6 so với 58,8) và phải trả giá bằng báo nhầm gấp 7 lần; điều này cũng cho thấy ngưỡng khá nhạy với 50 cảnh hiệu chỉnh.</p>
+<<tab:ft_gs|Bộ giám sát trên mô hình gốc và hai bản tinh chỉnh (100 cảnh đánh giá)>>
+<table><thead><tr><th>Mô hình</th><th class="n">Báo nhầm</th><th class="n">co_san_2</th><th class="n">co_san_5</th><th class="n">mot_cam_5</th><th class="n">Tổng phát hiện</th></tr></thead><tbody>
+<tr><td>Gốc</td><td class="n">1/100</td><td class="n">29%</td><td class="n">38%</td><td class="n">8%</td><td class="n">75/300 (25%)</td></tr>
+<tr><td>(a) không nhiễu</td><td class="n">7/100</td><td class="n">30%</td><td class="n">49%</td><td class="n">11%</td><td class="n">90/300 (30%)</td></tr>
+<tr><td>(b) nhiễu ±5°</td><td class="n">1/100</td><td class="n">12%</td><td class="n">37%</td><td class="n">4%</td><td class="n">53/300 (18%)</td></tr>
+</tbody></table>
+
+<h2 id="s6-10">6.10. Tổng hợp</h2>
+<p>Hình [[fig:so_sanh]] đặt các kết quả chính cạnh nhau cho trường hợp nặng nhất (cả 6 camera lệch 5° từ đầu cảnh). Huấn luyện có nhiễu không cải thiện gì so với không xử lý; phát hiện rồi sửa lấy lại 7,94 mAP nhưng vẫn còn cách mức calibration đúng 14,6 mAP.</p>
+<<fig:so_sanh|mAP ở kịch bản co_san_5 với các cách xử lý>>
+
+<!-- ============================================================ CHƯƠNG 7 -->
+<h1 id="c7" data-c="7"><span class="nhan">Chương 7</span>Thảo luận</h1>
+
+<h2 id="s7-1">7.1. Trả lời các câu hỏi nghiên cứu</h2>
+<p><b>CH1.</b> Lệch yaw làm StreamPETR mất độ chính xác rất nhanh: 17% mAP ở 2° và 50% ở 5° khi lệch từ đầu. Tác động được giải thích tốt bằng hình học đơn giản: độ dời tỉ lệ với khoảng cách, nên mATE tăng còn mAOE gần như không đổi, và lớp có bán kính đánh giá nhỏ giữ AP tốt hơn. Bộ nhớ thời gian thêm vào một thành phần động học: lỗi tăng dần và kéo dài sau khi hết lệch.</p>
+<p><b>CH2.</b> Có thể ước lượng góc lệch chỉ từ đầu ra của mô hình, với độ tin cậy cao khi có đủ dữ liệu: đúng dấu ở 92–96% số cảnh, đúng dấu 97% khi đã báo động, báo nhầm 1/100 cảnh. Nhưng độ nhạy thấp: chỉ 18% ca lệch được phát hiện trong cảnh 20 giây, và góc ước lượng bị co lại còn khoảng 70%. Giới hạn nằm ở tỉ lệ tín hiệu trên nhiễu của chính đầu ra mô hình.</p>
+<p><b>CH3.</b> Phát hiện rồi sửa lấy lại 35% phần mAP đã mất mà không làm hại cảnh không lệch. Huấn luyện có nhiễu không lấy lại được gì, làm mất 1,54 mAP khi không lệch và làm bộ giám sát kém nhạy hơn. Trong điều kiện của báo cáo, hướng phát hiện rồi sửa tốt hơn rõ rệt.</p>
+
+<h2 id="s7-2">7.2. Vì sao tín hiệu yếu</h2>
+<p>Công thức ([[eq:delta]]) cho thấy tín hiệu tỉ lệ với quãng đường xe đi giữa hai khung và tỉ lệ nghịch với khoảng cách tới vật. Với tốc độ thành phố và tần số 2 Hz, chênh lệch góc giữa vật phía trước và phía sau chỉ cỡ 1° ở lệch 5°, cùng bậc với nhiễu vị trí của mô hình. Thêm vào đó: (1) nhiều cảnh trong nuScenes có xe đứng chờ đèn, bị loại khỏi H2; (2) số vật đứng yên đủ tin cậy ở mỗi khung thường chỉ vài chục, có khi ít hơn 5 trong một camera; (3) vật ở hai bên xe có <i>x</i><sub>i</sub> ≈ 0 nên gần như không mang thông tin về góc, làm camera bên khó ước lượng hơn; (4) bộ nhớ làm co tín hiệu lại còn 70%. Cảnh chỉ dài 20 giây cũng là một giới hạn: trên xe thật, bộ giám sát có thể tích luỹ qua hàng giờ lái, và độ nhạy sẽ tăng theo căn bậc hai của số khung.</p>
+
+<h2 id="s7-3">7.3. Vì sao huấn luyện có nhiễu không giúp</h2>
+<p>Báo cáo đưa ra ba giả thuyết, chưa được kiểm chứng riêng. (1) <b>Lỗi không quan sát được từ dữ liệu:</b> StreamPETR mã hoá vị trí trực tiếp từ ma trận camera. Khi ma trận sai mà ảnh đúng, mô hình không có tín hiệu nào cho biết ma trận sai bao nhiêu; điều duy nhất nó có thể học là “bớt tin ma trận”, làm vị trí mờ đi ở mọi nơi, kể cả khi ma trận đúng. Điều này khớp với việc mất 1,54 mAP khi không lệch và với việc bộ giám sát kém nhạy hơn. (2) <b>Nhiễu huấn luyện khác kiểu lệch thật:</b> nhiễu độc lập theo từng khung và từng camera, trong khi lệch thật cố định suốt cảnh; bộ nhớ thời gian thấy các khung “nhảy” lung tung khi huấn luyện nhưng thấy lỗi nhất quán khi kiểm tra. (3) <b>Ngân sách nhỏ:</b> 2 epoch với tốc độ học thấp có thể chưa đủ để thay đổi cách mô hình dùng hình học. Giả thuyết (3) không loại trừ được bằng dữ liệu hiện có.</p>
+
+<h2 id="s7-4">7.4. Các mối đe doạ tới tính hợp lệ</h2>
+<ul>
+<li><b>Lệch mô phỏng:</b> báo cáo xoay ma trận và giữ nguyên ảnh. Khi camera thật bị xoay, khung nhìn thay đổi: một phần cảnh ra khỏi ảnh, một phần mới đi vào, vùng chồng lấn giữa các camera thay đổi. Các hiệu ứng này không được mô phỏng. Tuy nhiên, sự không khớp giữa ảnh và ma trận, nguyên nhân chính của lỗi vị trí, là như nhau.</li>
+<li><b>Tư thế xe chính xác:</b> nuScenes cung cấp tư thế xe từ định vị dựa trên bản đồ LiDAR, chính xác hơn nhiều so với odometry thông thường. Trên xe chỉ có camera, sai số tư thế sẽ đi vào thành phần <i>c</i> và nhiễu của hồi quy.</li>
+<li><b>Ngưỡng nhạy với tập hiệu chỉnh:</b> 50 cảnh là ít; kết quả ở Mục 6.9 cho thấy ngưỡng thay đổi đáng kể giữa các mô hình gần như giống nhau. Tỉ lệ báo nhầm 1/100 có khoảng tin cậy rộng.</li>
+<li><b>Một mô hình, một tập dữ liệu:</b> các kết quả về bộ giám sát chỉ được kiểm trên StreamPETR và nuScenes. Kết quả khảo sát 5 mô hình chỉ trên nuScenes-mini.</li>
+<li><b>Hệ số co phụ thuộc mô hình:</b> hệ số 0,7 được đo trên StreamPETR; không nên dùng nó để “hiệu chỉnh ngược” góc ước lượng cho mô hình khác khi chưa đo lại.</li>
+</ul>
+
+<h2 id="s7-5">7.5. Hạn chế</h2>
+<p>Báo cáo chỉ xét lệch yaw; lệch pitch làm sai độ cao và khoảng cách theo cách khác và cần dẫn giải riêng. Sửa calibration mới ở chế độ ngoại tuyến: ước lượng trên cả cảnh rồi chạy lại. Ở chế độ trực tuyến, cần quyết định khi nào đủ tin để sửa và cách xử lý bộ nhớ khi ma trận thay đổi. Bộ giám sát bỏ sót 82% ca lệch trong cảnh 20 giây. Mã tinh chỉnh cho BEVDepth và BEVFusion đã được viết và kiểm tra nhưng chưa chạy, nên chưa biết các kết luận về huấn luyện có nhiễu có đúng với họ BEV dày đặc hay không.</p>
+
+<h2 id="s7-6">7.6. Ý nghĩa thực tiễn</h2>
+<p>Ba ý nghĩa rút ra cho việc triển khai mô hình 3DOD chỉ dùng camera. Thứ nhất, lỗi calibration vài độ là lỗi nghiêm trọng, nhất là với vật ở xa, và có thể gần như vô hình trong chỉ số tổng hợp khi chỉ một camera bị lệch. Thứ hai, một bộ giám sát rẻ, không cần huấn luyện, chạy trên đầu ra của mô hình, có thể đóng vai trò lớp an toàn: khi báo động thì gần như luôn đúng, và góc ước lượng đủ tốt để sửa phần lớn lỗi. Thứ ba, không nên kỳ vọng tăng cường dữ liệu đơn giản sẽ làm mô hình chịu được lỗi calibration; cách làm đó có thể còn làm mô hình kém đi và khó giám sát hơn.</p>
+
+<!-- ============================================================ CHƯƠNG 8 -->
+<h1 id="c8" data-c="8"><span class="nhan">Chương 8</span>Kết luận và hướng phát triển</h1>
+
+<h2 id="s8-1">8.1. Kết luận</h2>
+<p>Báo cáo đã nghiên cứu tác động của lệch calibration yaw lên mô hình phát hiện vật thể 3D nhiều camera StreamPETR, trên toàn bộ 150 cảnh val của nuScenes với 9 kịch bản lệch. Phân tích hình học dự đoán đúng các đặc điểm chính của lỗi: độ dời tỉ lệ với khoảng cách, lỗi tập trung ở vị trí chứ không ở hướng, và lớp có bán kính đánh giá nhỏ ít bị ảnh hưởng hơn. Lệch 5° ở cả 6 camera làm mất một nửa mAP; lệch một camera gần như không thấy trong chỉ số tổng hợp. Bộ nhớ thời gian tạo ra quán tính kéo dài lỗi thêm 2–3 giây.</p>
+<p>Báo cáo đã dẫn ra quan hệ tuyến tính giữa độ lệch góc của vật đứng yên và góc lệch camera, và xây dựng một bộ giám sát hai nhánh chỉ dùng đầu ra của mô hình. Bộ giám sát có độ đặc hiệu cao (báo nhầm 1/100 cảnh, đúng dấu 97% khi báo) nhưng độ nhạy thấp (18% trong cảnh 20 giây). Dùng góc ước lượng để sửa ma trận lấy lại 35% phần mAP đã mất ở lệch 5°, không ảnh hưởng tới cảnh không lệch. Trong khi đó, huấn luyện có nhiễu calibration không giúp được gì và còn làm mất độ chính xác khi không lệch.</p>
+
+<h2 id="s8-2">8.2. Hướng phát triển</h2>
+<ol>
+<li><b>Tăng độ nhạy:</b> tích luỹ qua nhiều cảnh liên tiếp (trên xe thật là cả chuyến đi); dùng thêm vật động có vận tốc ước lượng từ nhiều khung; dùng điểm tin cậy và lớp vật làm trọng số.</li>
+<li><b>Bù hệ số co:</b> đo hệ số co trên dữ liệu hiệu chỉnh của từng mô hình, hoặc sửa lặp: sửa, chạy lại, ước lượng phần còn lại, sửa tiếp.</li>
+<li><b>Sửa trực tuyến:</b> sửa ma trận ngay khi đủ tin, kèm xoá hoặc biến đổi bộ nhớ của mô hình tại thời điểm sửa để tránh quán tính.</li>
+<li><b>Mở rộng loại lệch:</b> pitch, roll và tịnh tiến; lệch thật trên dữ liệu thu từ camera bị xoay vật lý.</li>
+<li><b>Mô hình khác:</b> chạy mã đã viết cho BEVDepth và BEVFusion để kiểm tra bộ giám sát và kết luận về huấn luyện có nhiễu trên họ BEV dày đặc.</li>
+</ol>
+
+<!-- ============================================================ TLTK -->
+<h1 id="tltk">Tài liệu tham khảo</h1>
+<div class="ref">
+<p>[1] S. Wang, Y. Liu, T. Wang, Y. Li, X. Zhang. Exploring Object-Centric Temporal Modeling for Efficient Multi-View 3D Object Detection (StreamPETR). <i>ICCV</i>, 2023. arXiv:2303.11926.</p>
+<p>[2] Y. Liu, T. Wang, X. Zhang, J. Sun. PETR: Position Embedding Transformation for Multi-View 3D Object Detection. <i>ECCV</i>, 2022.</p>
+<p>[3] Y. Liu, J. Yan, F. Jia, S. Li, A. Gao, T. Wang, X. Zhang. PETRv2: A Unified Framework for 3D Perception from Multi-Camera Images. <i>ICCV</i>, 2023.</p>
+<p>[4] Y. Wang, V. Guizilini, T. Zhang, Y. Wang, H. Zhao, J. Solomon. DETR3D: 3D Object Detection from Multi-view Images via 3D-to-2D Queries. <i>CoRL</i>, 2021.</p>
+<p>[5] J. Philion, S. Fidler. Lift, Splat, Shoot: Encoding Images from Arbitrary Camera Rigs by Implicitly Unprojecting to 3D. <i>ECCV</i>, 2020.</p>
+<p>[6] Y. Li, Z. Ge, G. Yu, J. Yang, Z. Wang, Y. Shi, J. Sun, Z. Li. BEVDepth: Acquisition of Reliable Depth for Multi-view 3D Object Detection. <i>AAAI</i>, 2023.</p>
+<p>[7] Z. Liu, H. Tang, A. Amini, X. Yang, H. Mao, D. Rus, S. Han. BEVFusion: Multi-Task Multi-Sensor Fusion with Unified Bird’s-Eye View Representation. <i>ICRA</i>, 2023.</p>
+<p>[8] A. W. Harley, Z. Fang, J. Li, R. Ambrus, K. Fragkiadaki. Simple-BEV: What Really Matters for Multi-Sensor BEV Perception? <i>ICRA</i>, 2023.</p>
+<p>[9] H. Caesar, V. Bankiti, A. H. Lang, S. Vora, V. E. Liong, Q. Xu, A. Krishnan, Y. Pan, G. Baldan, O. Beijbom. nuScenes: A Multimodal Dataset for Autonomous Driving. <i>CVPR</i>, 2020.</p>
+<p>[10] N. Carion, F. Massa, G. Synnaeve, N. Usunier, A. Kirillov, S. Zagoruyko. End-to-End Object Detection with Transformers. <i>ECCV</i>, 2020.</p>
+<p>[11] E. S. Page. Continuous Inspection Schemes. <i>Biometrika</i>, 41(1/2):100–115, 1954.</p>
+<p>[12] R. Hartley, A. Zisserman. <i>Multiple View Geometry in Computer Vision</i>, 2nd ed. Cambridge University Press, 2004.</p>
+<p>[13] Z. Zhang. A Flexible New Technique for Camera Calibration. <i>IEEE TPAMI</i>, 22(11):1330–1334, 2000.</p>
+<p>[14] K. Xiong et al. CAPE: Camera View Position Embedding for Multi-View 3D Object Detection. <i>CVPR</i>, 2023. arXiv:2303.10209.</p>
+<p>[15] S. Xie et al. RoboBEV: Towards Robust Bird’s Eye View Perception under Corruptions. arXiv:2304.06719, 2023.</p>
+<p>[16] Tahiraj et al. FlowCalib: phát hiện LiDAR lệch calibration từ scene flow. arXiv:2601.23107, 2026.</p>
+<p>[17] NCGR: sửa điểm chiếu và học chỉ số sức khoẻ camera cho BEVFormer. arXiv:2608.03895, 2026.</p>
+<p>[18] K. He, X. Zhang, S. Ren, J. Sun. Deep Residual Learning for Image Recognition. <i>CVPR</i>, 2016.</p>
+<p>[19] T.-Y. Lin, P. Goyal, R. Girshick, K. He, P. Dollár. Focal Loss for Dense Object Detection. <i>ICCV</i>, 2017.</p>
+<p>[20] Bằng sáng chế Hoa Kỳ US 11,431,958: ước lượng độ lệch yaw của cặp camera stereo từ vật đứng yên và chuyển động của xe (cấp năm 2022).</p>
+<p>[21] Sổ tay chủ xe và sổ tay dịch vụ của một số mẫu xe điện có hệ thống hỗ trợ lái dùng camera: mục hiệu chỉnh camera sau sửa chữa.</p>
+<p>[22] Bằng sáng chế Hoa Kỳ US 11,798,192: hiệu chỉnh ảnh stereo bằng chuyển động của xe.</p>
+<p>[23] OpenGV 2.0: hiệu chỉnh và ước lượng chuyển động cho hệ nhiều camera. arXiv:2503.03230, 2025.</p>
+<p>[24] Click-Calib: hiệu chỉnh ngoại tại cho hệ camera quanh xe không cần mẫu. arXiv:2501.01557, 2025.</p>
+<p>[25] RLCNet: dự đoán sai số biến đổi để theo dõi calibration liên tục. arXiv:2512.08262, 2025.</p>
+<p>[26] Hiệu chỉnh nhiều LiDAR bằng thông tin vật đứng yên. arXiv:2211.02614, 2022.</p>
+<p>[27] P. J. Rousseeuw, C. Croux. Alternatives to the Median Absolute Deviation. <i>Journal of the American Statistical Association</i>, 88(424):1273–1283, 1993.</p>
+</div>
+
+<!-- ============================================================ PHỤ LỤC -->
+<h1 id="phu-luc" data-c="A"><span class="nhan">Phụ lục</span>Tham số, số liệu bổ sung và tái lập</h1>
+
+<h2 id="sa-1">A.1. Tham số của bộ giám sát</h2>
+<<tab:tham_so|Toàn bộ tham số của bộ giám sát và bước sửa calibration>>
+<table><thead><tr><th>Tham số</th><th class="n">H1</th><th class="n">H2</th><th>Ghi chú</th></tr></thead><tbody>
+<tr><td>Điểm tin cậy tối thiểu</td><td class="n">0,3</td><td class="n">0,3</td><td></td></tr>
+<tr><td>Tốc độ dự đoán tối đa của vật “đứng yên”</td><td class="n">1 m/s</td><td class="n">1 m/s</td><td>không đẩy vị trí theo vận tốc</td></tr>
+<tr><td>Khoảng cách ghép cặp tối đa</td><td class="n">4 m</td><td class="n">4 m</td><td>cùng lớp, tham lam theo điểm</td></tr>
+<tr><td>Khoảng cách tới xe</td><td class="n">8–45 m</td><td class="n">6–45 m</td><td></td></tr>
+<tr><td>Số cặp tối thiểu</td><td class="n">3 / khung</td><td class="n">5 / camera</td><td></td></tr>
+<tr><td>Quãng đường xe tối thiểu giữa hai khung</td><td class="n">–</td><td class="n">1 m</td><td></td></tr>
+<tr><td>Loại ngoại lai</td><td class="n">clip ±4</td><td class="n">3 MAD × 2 lần</td><td></td></tr>
+<tr><td>Chặn số cặp khi chuẩn hoá</td><td class="n">30</td><td class="n">–</td><td></td></tr>
+<tr><td>Độ trừ CUSUM <i>k</i></td><td class="n">0,5</td><td class="n">–</td><td></td></tr>
+<tr><td>Cửa sổ gộp</td><td class="n">–</td><td class="n">10 khung</td><td>sàn phương sai: phân vị 25%</td></tr>
+<tr><td>Số khung tối thiểu, SE tối đa</td><td class="n">–</td><td class="n">4; 1°</td><td></td></tr>
+<tr><td>Lọc khúc cua</td><td class="n">–</td><td class="n">&gt; 5°/khung, + 4 khung</td><td></td></tr>
+<tr><td>Ngưỡng (<i>f</i> = 1)</td><td class="n">58,80</td><td class="n">8,96</td><td>1,2 × max trên 50 cảnh hiệu chỉnh</td></tr>
+<tr><td>Sửa calibration</td><td class="n" colspan="2">|<i>θ̂</i>| &gt; 3 SE, ≥ 3 khung</td><td>trung vị theo khung</td></tr>
+</tbody></table>
+
+<h2 id="sa-2">A.2. Phân bố độ trễ phát hiện</h2>
+<<tab:tre|Phân vị của độ trễ phát hiện (khung) theo kịch bản, ngưỡng f = 1>>
+<<bang:tre>>
+<p>Mỗi cảnh có 39–41 khung, nên với kịch bản lệch có sẵn, độ trễ tối đa có thể là khoảng 40 khung; với kịch bản lệch từ khung 20, khoảng 20 khung. Các ca có độ trễ gần giới hạn này là các ca chỉ được phát hiện ở cuối cảnh.</p>
+
+<h2 id="sa-3">A.3. Các cảnh minh hoạ</h2>
+<<tab:demo|Các cảnh val dùng để minh hoạ>>
+<table><thead><tr><th>Cảnh</th><th>Tình huống</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td class="nw">scene-0629</td><td>6 camera lệch 5° từ khung 20</td><td>Báo ở khung 21 (trễ 0,5 s), θ̂ = +4,8°; số vật bắt đúng giảm từ 22/34 xuống 13/34 khi lệch</td></tr>
+<tr><td class="nw">scene-0911</td><td>6 camera lệch 5° từ đầu; sửa ngoại tuyến</td><td>668 → 300 → 669 lượt vật đúng; θ̂ = +5,06°</td></tr>
+<tr><td class="nw">scene-0916</td><td>1 camera bị lệch 5°</td><td>Báo đúng camera bị lệch</td></tr>
+<tr><td class="nw">scene-0625</td><td>Trời mưa, 6 camera lệch</td><td>Độ dời 1,80 m → 0,39 m sau khi sửa</td></tr>
+<tr><td class="nw">scene-0013</td><td>1 camera lệch 5°</td><td>Bỏ sót</td></tr>
+<tr><td class="nw">scene-0012</td><td>Lệch 2°</td><td>Bỏ sót; không đủ tin để sửa</td></tr>
+<tr><td class="nw">scene-0630</td><td>Không lệch</td><td>Báo nhầm (ca duy nhất trên 100 cảnh đánh giá)</td></tr>
+</tbody></table>
+
+<h2 id="sa-4">A.4. Tái lập kết quả</h2>
+<p>Toàn bộ mã và kết quả nằm trong thư mục dự án. Các thành phần chính:</p>
+<<tab:ma|Cấu trúc mã nguồn và kết quả>>
+<table><thead><tr><th>Đường dẫn</th><th>Nội dung</th></tr></thead><tbody>
+<tr><td class="ma">thử nghiệm dự án lớn/KET_QUA_VAL.md</td><td>Kết quả chính trên val: 9 kịch bản, bộ giám sát, sửa calibration</td></tr>
+<tr><td class="ma">thử nghiệm dự án lớn/uoc_luong_lech_h2_camera.py</td><td>Ghép cặp, hồi quy chung, gộp theo thời gian (H2)</td></tr>
+<tr><td class="ma">thử nghiệm dự án lớn/val_day_du/giam_sat_val.py</td><td>Chọn ngưỡng trên 50 cảnh, đánh giá H1 + H2 trên 100 cảnh, đường đánh đổi</td></tr>
+<tr><td class="ma">thử nghiệm dự án lớn/val_day_du/sua_calib/</td><td>Ước lượng góc theo cảnh, sửa ma trận, so với khi không lệch</td></tr>
+<tr><td class="ma">thử nghiệm dự án lớn/KET_QUA_SO_BO.md</td><td>Giai đoạn khả thi trên nuScenes-mini</td></tr>
+<tr><td class="ma">huan_luyen_3dod/</td><td>Tinh chỉnh có nhiễu yaw (KET_QUA_TUAN2.md), chạy thử trên T4</td></tr>
+<tr><td class="ma">thử nghiệm dự án lớn/web_val/</td><td>Trang minh hoạ 3D theo từng cảnh</td></tr>
+<tr><td class="ma">bao_cao_pdf/</td><td>Mã dựng báo cáo này</td></tr>
+</tbody></table>
+<p>Báo cáo này được dựng lại bằng lệnh sau (cần Microsoft Edge và PyMuPDF):</p>
+<p class="lenh">cd bao_cao_pdf
+python tao_bao_cao.py</p>

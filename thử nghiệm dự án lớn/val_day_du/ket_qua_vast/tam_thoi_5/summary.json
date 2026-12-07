@@ -1,0 +1,22 @@
+{
+ "tag": "tam_thoi_5",
+ "mAP": 40.45,
+ "NDS": 51.25,
+ "mATE": 0.6971,
+ "mAOE": 0.4317,
+ "mAVE": 0.2808,
+ "AP": {
+  "car": 55.0,
+  "truck": 36.9,
+  "bus": 39.1,
+  "trailer": 18.0,
+  "construction_vehicle": 12.2,
+  "pedestrian": 46.4,
+  "motorcycle": 39.7,
+  "bicycle": 39.8,
+  "traffic_cone": 60.5,
+  "barrier": 56.9
+ },
+ "giay": 1853,
+ "gpu": "0"
+}

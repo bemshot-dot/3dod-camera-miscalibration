@@ -1,0 +1,15 @@
+Đọc bảng nuScenes...
+Cảnh chọn: [('scene-0916', 'mot_cam_5', '1 camera bị va, báo đúng camera, nhanh'), ('scene-0625', 'dot_ngot_5', 'trời mưa'), ('scene-0629', 'dot_ngot_5', 'cả hệ lệch, phát hiện nhanh'), ('scene-0099', 'co_san_5', 'lệch có sẵn từ đầu'), ('scene-0039', 'tam_thoi_5', 'lệch thoáng qua'), ('scene-0012', 'dot_ngot_2', 'góc nhỏ, bộ giám sát bỏ sót'), ('scene-0630', 'goc', 'báo nhầm (không lệch)'), ('scene-0626', 'mot_cam_5', '1 camera lệch, trời mưa'), ('scene-0096', 'mot_cam_2', '1 camera lệch 2°, vẫn bắt được'), ('scene-0911', 'co_san_2', 'lệch 2° có sẵn từ đầu'), ('scene-0105', 'dot_ngot_1', 'góc 1°, nhỏ nhất bắt được'), ('scene-0013', 'mot_cam_5', '1 camera lệch 5° nhưng bỏ sót')]
+scene-0916 (mot_cam_5, 1 camera bị va, báo đúng camera, nhanh): 41 khung
+scene-0625 (dot_ngot_5, trời mưa): 40 khung
+scene-0629 (dot_ngot_5, cả hệ lệch, phát hiện nhanh): 40 khung
+scene-0099 (co_san_5, lệch có sẵn từ đầu): 39 khung
+scene-0039 (tam_thoi_5, lệch thoáng qua): 40 khung
+scene-0012 (dot_ngot_2, góc nhỏ, bộ giám sát bỏ sót): 40 khung
+scene-0630 (goc, báo nhầm (không lệch)): 41 khung
+scene-0626 (mot_cam_5, 1 camera lệch, trời mưa): 40 khung
+scene-0096 (mot_cam_2, 1 camera lệch 2°, vẫn bắt được): 39 khung
+scene-0911 (co_san_2, lệch 2° có sẵn từ đầu): 40 khung
+scene-0105 (dot_ngot_1, góc 1°, nhỏ nhất bắt được): 39 khung
+scene-0013 (mot_cam_5, 1 camera lệch 5° nhưng bỏ sót): 40 khung
+data.json 3.02 MB

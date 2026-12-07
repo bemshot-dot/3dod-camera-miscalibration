@@ -1,0 +1,8 @@
+== 02:43:01 chờ tuần 1 chạy xong 9 kịch bản
+== 03:39:32 tạo info train
+train sample: 28130 giây: 769
+ok
+== 03:53:38 đang tinh chỉnh (a) GPU0 và (b) GPU1
+== 07:18:42 huấn luyện kết thúc: a=0 b=0
+== 07:18:42 đánh giá (a) từ iter_28130.pth
+== 07:52:31 đánh giá (b) từ iter_28130.pth

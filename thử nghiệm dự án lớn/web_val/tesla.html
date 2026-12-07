@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamPETR · Driving View</title>
+<style>
+:root{--bg0:#0c0d10;--bg1:#1a1c21;--fg:#e9ecf1;--mut:#8a909b;--line:#2a2d34;--ok:#3ccf7e;--alert:#ff4d3d;--warn:#f5b62a;--accent:#4aa3ff;--glass:rgba(22,24,29,.72)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 20%,var(--bg1),var(--bg0));color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+#gl{position:fixed;inset:0}
+.hud{position:fixed;pointer-events:none}
+.glass{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.06);border-radius:14px}
+/* tốc độ */
+#speed{top:22px;left:26px;display:flex;align-items:flex-end;gap:10px}
+#speed .v{font-size:64px;font-weight:300;letter-spacing:-2px;line-height:.9}
+#speed .u{color:var(--mut);font-size:13px;margin-bottom:6px}
+#gear{top:100px;left:28px;display:flex;gap:10px;font-weight:600;color:var(--mut);font-size:15px}
+#gear b{color:var(--fg)}
+#brand{top:132px;left:28px;color:var(--mut);font-size:12px;letter-spacing:.4px}
+/* trạng thái calibration */
+#status{top:20px;left:50%;transform:translateX(-50%);padding:9px 18px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;transition:all .3s}
+#status .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+#status.alert{background:rgba(70,14,10,.8);border-color:rgba(255,77,61,.5)}
+#status.alert .dot{background:var(--alert);box-shadow:0 0 14px var(--alert);animation:pulse 1s infinite}
+#status .sub{font-weight:400;color:var(--mut);font-size:12px}
+#status.alert .sub{color:#ffb3aa}
+@keyframes pulse{50%{opacity:.35}}
+/* camera trước thu nhỏ */
+#pip{top:18px;right:18px;width:min(30vw,380px);padding:6px}
+#pip canvas{width:100%;display:block;border-radius:9px}
+#pip .cap{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;padding:5px 4px 0}
+/* thông tin cảnh */
+#info{top:auto;bottom:118px;left:18px;width:min(36vw,420px);padding:12px 14px;font-size:12.5px;color:#c9ced6}
+#info .t{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:4px}
+#info .k{color:var(--mut)}
+#legend{bottom:118px;right:18px;padding:10px 12px;font-size:12px;color:#c9ced6;display:grid;grid-template-columns:auto auto;gap:5px 14px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* thanh điều khiển */
+#bar{position:fixed;left:18px;right:18px;bottom:16px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+#bar select,#bar button{font:inherit;color:var(--fg);background:#24272e;border:1px solid #343841;border-radius:9px;padding:6px 11px;cursor:pointer}
+#bar button.on{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600}
+#bar .views{display:inline-flex;gap:0}#bar .views button{border-radius:0;padding:6px 9px;font-size:12.5px}
+#bar .views button:first-child{border-radius:9px 0 0 9px}#bar .views button:last-child{border-radius:0 9px 9px 0}
+#bar button.fix.on{background:#2fbf71;border-color:#2fbf71;color:#04130a;font-weight:600}
+#bar button.alt.on{background:var(--alert);border-color:var(--alert);color:#fff}
+#runs{display:flex;gap:6px;flex-wrap:wrap}
+#tl{flex:1 1 100%;position:relative;height:22px;cursor:pointer}
+#tl .track{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:#31353e}
+#tl .fill{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--accent)}
+#tl .mk{position:absolute;top:2px;width:2px;height:18px}
+#tl .mk.on{background:var(--warn)} #tl .mk.al{background:var(--alert)}
+#tl .knob{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
+#meta{color:var(--mut);font-size:12px;margin-left:auto}
+label.chk{color:#c9ced6;font-size:12.5px;display:flex;gap:6px;align-items:center;cursor:pointer}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px}
+@media (max-width:760px){#pip{width:46vw}#info,#legend{display:none}#speed .v{font-size:44px}#status{top:auto;bottom:150px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="loading">Đang tải dữ liệu…</div>
+
+<div class="hud" id="speed"><span class="v" id="spd">0</span><span class="u">km/h</span></div>
+<div class="hud" id="gear"><span>P</span><span>R</span><span>N</span><b>D</b></div>
+<div class="hud" id="brand">StreamPETR · chỉ dùng 6 camera · nuScenes val<br><span style="opacity:.7">Kéo chuột để xoay · lăn chuột để phóng · nhấp đúp để về mặc định</span></div>
+<div class="hud glass" id="status"><span class="dot"></span><span id="stxt">Calibration ổn định</span><span class="sub" id="ssub"></span></div>
+<div class="hud glass" id="pip"><canvas id="pipc" width="640" height="360"></canvas><div class="cap"><span>CAM_FRONT</span><span id="pipf"></span></div></div>
+<div class="hud glass" id="info"></div>
+<div class="hud glass" id="legend"></div>
+
+<div class="glass" id="bar">
+  <select id="scene"></select>
+  <div id="runs"></div>
+  <button id="play">▶ Phát</button>
+  <select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <label class="chk"><input type="checkbox" id="ghost" checked>Vật thật (khung trắng)</label>
+  <label class="chk"><input type="checkbox" id="fov" checked>Vùng nhìn camera</label>
+  <span class="views" title="Kéo chuột trên cảnh để xoay · lăn chuột để phóng · nhấp đúp để về mặc định">
+    <button data-view="sau">Sau xe</button><button data-view="tren">Trên cao</button><button data-view="ngang">Bên hông</button><button data-view="truoc">Phía trước</button>
+  </span>
+  <a href="index.html" style="color:#4aa3ff;font-size:12.5px;text-decoration:none">6 camera + BEV →</a>
+  <span id="meta"></span>
+  <div id="tl"><div class="track"></div><div class="fill"></div><div class="knob"></div></div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const CLS={car:{c:0xa9afb8,n:'Ô tô'},truck:{c:0x8e96a3,n:'Xe tải'},bus:{c:0x8e96a3,n:'Xe buýt'},trailer:{c:0x7f8794,n:'Rơ-moóc'},
+  construction_vehicle:{c:0xc9a54a,n:'Xe công trình'},pedestrian:{c:0x7fc4ff,n:'Người đi bộ'},motorcycle:{c:0xff9f6b,n:'Xe máy'},
+  bicycle:{c:0xff9f6b,n:'Xe đạp'},traffic_cone:{c:0xff7a1a,n:'Cọc giao thông'},barrier:{c:0xd9dde3,n:'Rào chắn'}};
+const CAMS=['CAM_FRONT','CAM_FRONT_RIGHT','CAM_BACK_RIGHT','CAM_BACK','CAM_BACK_LEFT','CAM_FRONT_LEFT'];
+const CAMN={CAM_FRONT:'trước',CAM_FRONT_RIGHT:'trước phải',CAM_BACK_RIGHT:'sau phải',CAM_BACK:'sau',CAM_BACK_LEFT:'sau trái',CAM_FRONT_LEFT:'trước trái'};
+let D,S={scene:null,run:'goc',f:0,playing:false,rate:1,ghost:true,fov:true};
+
+/* ---------- three.js ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0e0f12,45,120);
+const cam=new THREE.PerspectiveCamera(48,1,0.1,400);
+scene.add(new THREE.HemisphereLight(0xcfd8ea,0x0b0c0f,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(-20,40,15);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;  // chống "shadow acne" (đốm nhấp nháy)
+Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});scene.add(sun,sun.target);
+// mặt đất + lưới mờ
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:0x1b1d22,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(2000,400,0x24262c,0x202228);grid.position.y=0.015;grid.material.transparent=true;grid.material.opacity=.5;grid.material.depthWrite=false;scene.add(grid);
+let road=null;
+const W2T=(x,y)=>new THREE.Vector3(x,0,-y);   // thế giới (x,y) -> three (X, -Z)
+
+/* mô hình xe: mặt cắt bên của sedan, chuẩn hoá dài 1 cao 1 rộng 1 */
+function carGeom(){
+  const s=new THREE.Shape(),P=[[-.5,.16],[-.5,.42],[-.44,.5],[-.24,.56],[-.12,.93],[.13,.95],[.3,.6],[.48,.52],[.5,.44],[.5,.16]];
+  s.moveTo(...P[0]);for(const p of P.slice(1))s.lineTo(...p);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:.9,bevelEnabled:true,bevelThickness:.05,bevelSize:.035,bevelSegments:3});g.translate(0,0,-.45);return g}
+const GEO={car:carGeom(),box:new THREE.BoxGeometry(1,1,1),wheel:new THREE.CylinderGeometry(.5,.5,1,18),
+  ped:new THREE.CapsuleGeometry(.5,1,4,10),cone:new THREE.ConeGeometry(.5,1,16)};
+GEO.box.translate(0,.5,0);GEO.cone.translate(0,.5,0);
+const matCache={};
+const mat=(c,o={})=>{const k=c+JSON.stringify(o);return matCache[k]||(matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.15},o)))};
+const MW=mat(0x15161a,{roughness:.9}),MGL=mat(0x1d2633,{roughness:.15,metalness:.6});
+
+function wheels(g,l,w,h,r){for(const sx of[-.32,.32])for(const sz of[-.5,.5]){const m=new THREE.Mesh(GEO.wheel,MW);m.rotation.x=Math.PI/2;m.scale.set(r*2,w*.18,r*2);m.position.set(sx*l,r,sz*w*.92);g.add(m)}}
+function makeObj(cls){
+  const g=new THREE.Group(),c=(CLS[cls]||CLS.car).c,m=mat(c);
+  const add=(geo,mm,sx,sy,sz,px=0,py=0,pz=0)=>{const x=new THREE.Mesh(geo,mm);x.scale.set(sx,sy,sz);x.position.set(px,py,pz);x.castShadow=true;g.add(x);return x};
+  g.userData.parts=[];
+  if(cls==='car'){g.userData.body=add(GEO.car,m,1,1,1)}
+  else if(cls==='truck'||cls==='construction_vehicle'){g.userData.body=add(GEO.box,m,.72,.78,1,-.14,.12,0);g.userData.cab=add(GEO.box,m,.26,.62,.96,.37,.12,0);add(GEO.box,MGL,.02,.2,.8,.5,.52,0)}
+  else if(cls==='bus'){g.userData.body=add(GEO.box,m,1,.84,1,0,.12,0);add(GEO.box,MGL,1.002,.22,1.01,0,.6,0)}
+  else if(cls==='trailer'){g.userData.body=add(GEO.box,m,1,.8,1,0,.18,0)}
+  else if(cls==='pedestrian'){add(GEO.ped,m,.9,.5,.9,0,.5,0)}
+  else if(cls==='bicycle'||cls==='motorcycle'){add(GEO.box,mat(0x2b2e35),1,.45,.25,0,0,0);add(GEO.ped,m,.35,.32,.35,0,.7,0)}
+  else if(cls==='traffic_cone'){add(GEO.cone,m,1,1,1)}
+  else{add(GEO.box,m,1,1,1)}
+  g.userData.cls=cls;return g}
+/* đặt kích thước: hộp [cls,x,y,z,w,l,h,yaw] */
+function place(o,b){const[cls,x,y,,w,l,h,yaw]=b;o.position.copy(W2T(x,y));o.rotation.y=yaw;
+  if(cls==='car'){o.scale.set(l,h,w)}else if(cls==='pedestrian'){o.scale.set(Math.max(w,.45),h,Math.max(l,.45))}
+  else if(cls==='traffic_cone'){o.scale.set(Math.max(w,.35),Math.max(h,.6),Math.max(l,.35))}
+  else o.scale.set(l,h,w)}
+
+// xe của mình
+// Crossover điện chung chung, KHÔNG theo thương hiệu nào. Đơn vị mét, gốc = tâm trục sau (gốc hệ xe nuScenes).
+// Dài 4,7 m (đuôi −1,0 → mũi +3,7), rộng 1,92 m, cao 1,64 m, chiều dài cơ sở 2,88 m.
+const ego=new THREE.Group();
+{const WB=2.88,RW=.37,ARC=.45;
+ const ext=(pts,depth,bev,m)=>{const s=new THREE.Shape();s.moveTo(...pts[0]);pts.slice(1).forEach(p=>s.lineTo(...p));s.closePath();
+   const ge=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:10});
+   ge.translate(0,0,-depth/2);const me=new THREE.Mesh(ge,m);me.castShadow=true;ego.add(me);return me};
+ const arch=(cx)=>{const p=[];for(let i=0;i<=14;i++){const a=i/14*Math.PI;p.push([cx+ARC*Math.cos(a),RW+ARC*Math.sin(a)*.95])}return p};
+ // thân dưới (tới đường viền cửa sổ), mép dưới khoét hốc bánh
+ const body=[[-1.0,.34],[-1.04,.62],[-1.0,.96],[-.82,1.06],[2.25,1.07],[3.0,.98],[3.52,.88],[3.68,.74],[3.70,.5],[3.6,.32],
+   ...arch(WB),[.6,.3],...arch(0),[-.6,.3]];
+ const BODY=mat(0xeef1f4,{roughness:.22,metalness:.45});
+ ext(body,1.80,.06,BODY);
+ // khoang kính liền mái (kiểu mái kính toàn cảnh)
+ ext([[-.86,1.02],[-.62,1.47],[-.3,1.58],[1.45,1.6],[1.75,1.52],[2.3,1.06]],1.6,.05,mat(0x1c2633,{roughness:.06,metalness:.7}));
+ // mái màu thân xe (kính chỉ còn ở kính trước, kính sau và cửa sổ bên)
+ {const r=new THREE.Mesh(new THREE.BoxGeometry(1.95,.05,1.58),BODY);r.position.set(.58,1.655,0);r.castShadow=true;ego.add(r)}
+ // ốp gầm + hốc bánh tối màu
+ const trim=mat(0x1a1c20,{roughness:.8});
+ {const t=new THREE.Mesh(new THREE.BoxGeometry(4.55,.14,1.86),trim);t.position.set(1.33,.33,0);ego.add(t)}
+ // dải đèn LED trước (trắng) và sau (đỏ) chạy ngang thân
+ const led=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.3});
+ {const f=new THREE.Mesh(new THREE.BoxGeometry(.05,.045,1.62),led(0xe6f4ff,2.2));f.position.set(3.665,.82,0);ego.add(f)}
+ {const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,1.78),led(0xff2a2a,1.6));r.position.set(-1.075,.93,0);ego.add(r)}
+ // gương
+ for(const z of[-1.0,1.0]){const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.14),BODY);m.position.set(2.15,1.1,z);ego.add(m)}
+ // bánh: lốp + mâm
+ const tire=mat(0x0d0e10,{roughness:.9}),rim=mat(0x9aa1ab,{roughness:.3,metalness:.8});
+ for(const x of[0,WB])for(const z of[-.84,.84]){
+   const t=new THREE.Mesh(new THREE.CylinderGeometry(RW,RW,.26,32),tire);t.rotation.x=Math.PI/2;t.position.set(x,RW,z);t.castShadow=true;ego.add(t);
+   const r=new THREE.Mesh(new THREE.CylinderGeometry(RW*.66,RW*.66,.27,20),rim);r.rotation.x=Math.PI/2;r.position.set(x,RW,z);ego.add(r)}
+}
+scene.add(ego);
+// quầng sáng dưới xe
+const halo=new THREE.Mesh(new THREE.CircleGeometry(4.2,48),new THREE.MeshBasicMaterial({color:0x4aa3ff,transparent:true,opacity:.07,depthWrite:false}));
+halo.rotation.x=-Math.PI/2;halo.position.y=.03;scene.add(halo);
+
+// vùng nhìn của 6 camera (hình quạt trên mặt đất)
+const fovG=new THREE.Group();scene.add(fovG);const FOV={};
+function buildFov(fr){fovG.clear();
+  for(const c of CAMS){const k=fr.cams[c],Rc=k.Rc,fx=k.K[0],half=Math.atan(320/fx);
+    const fwd=Math.atan2(Rc[5],Rc[2]);   // trục quang của camera trong hệ xe (cột 3 của Rc)
+    const g=new THREE.RingGeometry(5.2,9.5,24,1,-half,2*half);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x4aa3ff,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}));
+    m.rotation.x=-Math.PI/2;m.rotation.z=fwd;m.position.y=.04;m.userData.cam=c;fovG.add(m);FOV[c]=m}}
+
+// vật: nhóm theo lớp, tái dùng
+const pool={},ghostPool=[];const ghostG=new THREE.Group();scene.add(ghostG);
+const EG=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1).translate(0,.5,0));
+const GM=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.42});
+function getObj(cls,i){const p=pool[cls]||(pool[cls]=[]);while(p.length<=i){const o=makeObj(cls);scene.add(o);p.push(o)}return p[i]}
+function getGhost(i){while(ghostPool.length<=i){const l=new THREE.LineSegments(EG,GM);ghostG.add(l);ghostPool.push(l)}return ghostPool[i]}
+
+/* ---------- dữ liệu ---------- */
+const IMG={};
+function img(sc,f){const k=sc+'/'+f;if(!IMG[k]){const i=new Image();i.src=`img/${sc}/${String(f).padStart(2,'0')}_CAM_FRONT.jpg`;IMG[k]=i}return IMG[k]}
+const lerpA=(a,b,t)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*t};
+// ghép vật giữa hai khung liên tiếp (cùng lớp, gần nhất, < 3 m) để chuyển động mượt
+function matchCache(run){if(run._m)return run._m;const m=[];
+  for(let k=0;k<run.pred.length-1;k++){const A=run.pred[k],B=run.pred[k+1],used=new Set(),ab=new Array(A.length).fill(-1);
+    const pairs=[];A.forEach((a,i)=>B.forEach((b,j)=>{if(a[0]!==b[0])return;const d=Math.hypot(a[1]-b[1],a[2]-b[2]);if(d<3)pairs.push([d,i,j])}));
+    pairs.sort((p,q)=>p[0]-q[0]);const ua=new Set();for(const[,i,j]of pairs){if(ua.has(i)||used.has(j))continue;ua.add(i);used.add(j);ab[i]=j}
+    m.push({ab,usedB:used})}
+  return run._m=m}
+
+function egoAt(sc,f){const F=sc.frames,k=Math.min(Math.floor(f),F.length-1),k2=Math.min(k+1,F.length-1),t=f-k,a=F[k].ego,b=F[k2].ego;
+  return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,lerpA(a[2],b[2],t)]}
+function speedAt(sc,f){const F=sc.frames,k=Math.min(Math.floor(f),F.length-2);if(k<0)return 0;const a=F[k],b=F[k+1];
+  const dt=Math.max(b.t-a.t,.05);return Math.hypot(b.ego[0]-a.ego[0],b.ego[1]-a.ego[1])/dt*3.6}
+const num=v=>v===''||v==null?null:+v;
+function alarm(run,f){const kq=run.ket_qua||{},bd=num(kq.bao_dong);if(bd==null||f<bd)return null;
+  return{h1:kq.nhanh==='H1',cam:kq.H2_camera||null,goc:num(kq.H2_goc),tre:num(kq.tre_khung)}}
+
+/* ---------- vẽ khung ---------- */
+let lastInt=-1,camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),first=true;
+const V0={az:0,el:Math.atan2(8.5,15),dist:Math.hypot(15,8.5)},V={...V0};
+const VIEWS={sau:{...V0},tren:{az:0,el:1.45,dist:42},ngang:{az:Math.PI/2,el:.22,dist:16},truoc:{az:Math.PI,el:.35,dist:15}};
+function render(){
+  const sc=D.scenes[S.scene],run=sc.runs[S.run],n=sc.frames.length,f=Math.min(S.f,n-1),k=Math.floor(f),t=f-k;
+  // xe mình
+  const[ex,ey,eyaw]=egoAt(sc,f);ego.position.copy(W2T(ex,ey));ego.rotation.y=eyaw;halo.position.set(ex,.03,-ey);
+  fovG.position.copy(ego.position);fovG.rotation.y=eyaw;fovG.visible=S.fov;
+  // vật dự đoán (nội suy giữa khung k và k+1)
+  const cnt={};const use=(cls)=>{cnt[cls]=(cnt[cls]||0);return getObj(cls,cnt[cls]++)};
+  const A=run.pred[k]||[],B=run.pred[Math.min(k+1,n-1)]||[],M=k<n-1?matchCache(run)[k]:null;
+  A.forEach((a,i)=>{const j=M?M.ab[i]:-1;if(j>=0){const b=B[j];const o=use(a[0]);
+      place(o,[a[0],a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,0,a[4],a[5],a[6],lerpA(a[7],b[7],t)]);o.visible=true}
+    else if(t<.5){const o=use(a[0]);place(o,a);o.visible=true}});
+  if(M)B.forEach((b,j)=>{if(!M.usedB.has(j)&&t>=.5){const o=use(b[0]);place(o,b);o.visible=true}});
+  for(const c in pool)pool[c].forEach((o,i)=>{if(i>=(cnt[c]||0))o.visible=false});
+  // vật thật (khung trắng) theo khung gần nhất
+  // vật thật: nội suy giữa khung k và k+1 giống hệt hộp dự đoán (trước đây lấy khung gần nhất → xe đang chạy lệch tới vài mét so với hộp dự đoán)
+  let ng=0;
+  if(S.ghost){const GA=sc.frames[k].gt,GB=sc.frames[Math.min(k+1,n-1)].gt,MG=k<n-1?matchCache(sc._gtRun||(sc._gtRun={pred:sc.frames.map(fr=>fr.gt)}))[k]:null;
+    const put=b=>{const l=getGhost(ng++);const[,x,y,,w,L,h,yaw]=b;l.position.copy(W2T(x,y));l.rotation.y=yaw;l.scale.set(L,h,w);l.visible=true};
+    GA.forEach((a,i)=>{const j=MG?MG.ab[i]:-1;if(j>=0){const b=GB[j];put([a[0],a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,0,a[4],a[5],a[6],lerpA(a[7],b[7],t)])}else if(t<.5)put(a)});
+    if(MG)GB.forEach((b,j)=>{if(!MG.usedB.has(j)&&t>=.5)put(b)})}
+  ghostPool.forEach((l,i)=>{if(i>=ng)l.visible=false});
+  // camera bám sau xe
+  // góc nhìn quỹ đạo quanh xe (kéo chuột để xoay, lăn để phóng to/thu nhỏ); V.az = 0 là bám ngay sau xe
+  const a=eyaw+V.az,dir=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
+  const wantPos=ego.position.clone().addScaledVector(dir,-V.dist*Math.cos(V.el)).add(new THREE.Vector3(0,V.dist*Math.sin(V.el),0));
+  const fwd=new THREE.Vector3(Math.cos(eyaw),0,-Math.sin(eyaw));
+  const wantLook=ego.position.clone().addScaledVector(fwd,10*Math.max(0,Math.cos(V.az))**3*Math.cos(V.el)/Math.cos(V0.el)).add(new THREE.Vector3(0,.5,0));
+  if(first){camPos.copy(wantPos);camLook.copy(wantLook);first=false}else{camPos.lerp(wantPos,.08);camLook.lerp(wantLook,.1)}
+  cam.position.copy(camPos);cam.lookAt(camLook);
+  sun.position.copy(ego.position).add(new THREE.Vector3(-18,40,14));sun.target.position.copy(ego.position);
+  R.render(scene,cam);
+  // HUD
+  const al=alarm(run,k),tr=run.truth;
+  for(const c of CAMS){const m=FOV[c];if(!m)continue;const bad=al&&(al.h1||al.cam===c);m.material.color.set(bad?0xff4d3d:0x4aa3ff);m.material.opacity=bad?.32:.09}
+  $('#status').classList.toggle('alert',!!al);
+  if(al){$('#stxt').textContent=al.h1?'⚠ Phát hiện lệch calibration (cả hệ)':`⚠ Camera ${CAMN[al.cam]||al.cam} bị lệch`;
+    $('#ssub').textContent=(al.goc!=null&&!al.h1?`ước lượng ${al.goc>0?'+':''}${al.goc.toFixed(1)}° · `:'')+(al.tre!=null?`phát hiện sau ${al.tre} khung (${(al.tre/2).toFixed(1)} s)`:'')}
+  else{$('#stxt').textContent='Calibration ổn định';$('#ssub').textContent=''}
+  $('#spd').textContent=Math.round(speedAt(sc,f));
+  if(k!==lastInt){lastInt=k;drawPip(sc,run,k)}
+  const pct=n>1?f/(n-1)*100:0;$('#tl .fill').style.width=pct+'%';$('#tl .knob').style.left=pct+'%';
+  $('#meta').textContent=`khung ${k}/${n-1} · ${sc.frames[k].t.toFixed(1)} s · ${A.length} vật`;
+}
+// ảnh camera trước + hộp chiếu
+const mulT=(R,v)=>[R[0]*v[0]+R[3]*v[1]+R[6]*v[2],R[1]*v[0]+R[4]*v[1]+R[7]*v[2],R[2]*v[0]+R[5]*v[1]+R[8]*v[2]];
+function proj(c,p){const pe=mulT(c.Re,[p[0]-c.te[0],p[1]-c.te[1],p[2]-c.te[2]]),pc=mulT(c.Rc,[pe[0]-c.tc[0],pe[1]-c.tc[1],pe[2]-c.tc[2]]);
+  if(pc[2]<.5)return null;const K=c.K;return[(K[0]*pc[0]+K[2]*pc[2])/pc[2],(K[4]*pc[1]+K[5]*pc[2])/pc[2]]}
+const EDG=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function corners(b){const[,x,y,z,w,l,h,yaw]=b,c=Math.cos(yaw),s=Math.sin(yaw),o=[];
+  for(const dz of[-h/2,h/2])for(const[dl,dw]of[[l/2,w/2],[l/2,-w/2],[-l/2,-w/2],[-l/2,w/2]])o.push([x+c*dl-s*dw,y+s*dl+c*dw,z+dz]);return o}
+function drawPip(sc,run,k){const cv=$('#pipc'),g=cv.getContext('2d'),im=img(S.scene,k),c=sc.frames[k].cams.CAM_FRONT;
+  const go=()=>{g.drawImage(im,0,0,640,360);
+    const bx=(b,col,w,d)=>{const p=corners(b).map(q=>proj(c,q));g.strokeStyle=col;g.lineWidth=w;g.setLineDash(d||[]);
+      for(const[i,j]of EDG){if(!p[i]||!p[j])continue;if(Math.max(...p[i].map(Math.abs),...p[j].map(Math.abs))>3000)continue;g.beginPath();g.moveTo(...p[i]);g.lineTo(...p[j]);g.stroke()}g.setLineDash([])};
+    if(S.ghost)for(const b of sc.frames[k].gt)bx(b,'rgba(255,255,255,.6)',1,[4,4]);
+    for(const b of run.pred[k]||[])bx(b,'#'+(CLS[b[0]]||CLS.car).c.toString(16).padStart(6,'0'),2);
+    const al=alarm(run,k);if(al&&(al.h1||al.cam==='CAM_FRONT')){g.strokeStyle='#ff4d3d';g.lineWidth=6;g.strokeRect(3,3,634,354)}};
+  if(im.complete&&im.naturalWidth)go();else im.onload=()=>{if(lastInt===k)go()};
+  $('#pipf').textContent=`khung ${k}`;
+  for(let d=1;d<=3;d++)if(k+d<sc.frames.length)img(S.scene,k+d)}
+
+/* ---------- giao diện ---------- */
+function setInfo(){const sc=D.scenes[S.scene],run=sc.runs[S.run],tr=run.truth,kq=run.ket_qua||{};
+  let truth='Không lệch (calibration gốc).';
+  if(tr){const cams=tr.camera.length===6?'cả 6 camera':tr.camera.map(c=>CAMN[c]).join(', ');
+    truth=`${cams} lệch ${tr.goc>0?'+':''}${tr.goc}° ${tr.khung_lech?`từ khung ${tr.khung_lech}`:'từ đầu cảnh'}${tr.khung_het?` tới khung ${tr.khung_het-1}`:''}.`}
+  const loai={phat_hien:'✅ phát hiện',bo_sot:'❌ bỏ sót',bao_nham:'⚠️ báo nhầm',dung_im:'✅ không báo (đúng)',bao_som:'⚠️ báo trước khi lệch'}[kq.loai]||'';
+  $('#info').innerHTML=`<div class="t">${S.scene} · ${run.label}</div><div class="k">${sc.desc}</div>
+    <div style="margin-top:6px"><span class="k">Sự thật:</span> ${truth}</div>
+    ${S.run.endsWith('_sua')?`<div><span class="k">Sửa calib:</span> ${tr&&tr.sua!=null
+      ?`ước lượng θ̂ = ${tr.sua>0?'+':''}${tr.sua.toFixed(1)}° → xoay ngược; <b>còn lệch ${(tr.goc-tr.sua>0?'+':'')+(tr.goc-tr.sua).toFixed(1)}°</b>`
+      :'chưa đủ tin cậy để sửa (giữ nguyên lệch)'}</div>`
+     :run.monitor||kq.loai?`<div><span class="k">Bộ giám sát:</span> ${loai}${kq.bao_dong?` ở khung ${(+kq.bao_dong)|0}`:''}</div>`:''}
+    <div class="k" style="margin-top:4px">Lý do chọn cảnh: ${sc.ly_do||'–'}</div>`;
+  // mốc trên thanh thời gian
+  const tl=$('#tl');tl.querySelectorAll('.mk').forEach(e=>e.remove());const n=sc.frames.length;
+  const mk=(f,c)=>{const e=document.createElement('div');e.className='mk '+c;e.style.left=(f/(n-1)*100)+'%';tl.appendChild(e)};
+  if(tr)mk(tr.khung_lech||0,'on');if(kq.bao_dong)mk(+kq.bao_dong,'al')}
+function setScene(s){S.scene=s;const sc=D.scenes[s];S.run=sc.runs[S.run]?S.run:Object.keys(sc.runs).find(r=>r!=='goc')||'goc';S.f=0;lastInt=-1;first=true;
+  buildFov(sc.frames[0]);loadRoad(sc);
+  $('#runs').innerHTML='';for(const r of Object.keys(sc.runs)){const b=document.createElement('button');b.textContent=sc.runs[r].label;
+    if(r.endsWith('_sua'))b.classList.add('fix');else if(r!=='goc')b.classList.add('alt');b.onclick=()=>{S.run=r;lastInt=-1;markRuns();setInfo()};b.dataset.r=r;$('#runs').appendChild(b)}
+  markRuns();setInfo()}
+function markRuns(){for(const b of $('#runs').children)b.classList.toggle('on',b.dataset.r===S.run)}
+function loadRoad(sc){if(road){scene.remove(road);road.geometry.dispose();road=null}
+  const m=sc.map;if(!m)return;const im=new Image();im.onload=()=>{
+    const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const g=c.getContext('2d');g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,m.w,m.h),p=d.data;for(let i=0;i<p.length;i+=4){const a=p[i+3];p[i]=46;p[i+1]=49;p[i+2]=57;p[i+3]=a>8?255:0}g.putImageData(d,0,0);
+    // làm mềm mép đường: mép răng cưa + nền quá tối khiến phần ngoài đường trông như hố sâu
+    const c2=document.createElement('canvas');c2.width=m.w;c2.height=m.h;const g2=c2.getContext('2d');g2.filter='blur(2px)';g2.drawImage(c,0,0);
+    const tex=new THREE.CanvasTexture(c2);tex.anisotropy=8;
+    const w=m.w*m.res,h=m.h*m.res;road=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.95,depthWrite:false}));
+    road.material.polygonOffset=true;road.material.polygonOffsetFactor=-1;road.material.polygonOffsetUnits=-4;road.renderOrder=1;grid.renderOrder=2;
+    road.rotation.x=-Math.PI/2;road.position.set(m.x0+w/2,.01,-(m.y1-h/2));road.receiveShadow=true;scene.add(road)};im.src=m.file}
+
+function legend(){$('#legend').innerHTML=Object.entries(CLS).filter(([k])=>!['trailer','bicycle'].includes(k)).map(([k,v])=>`<span><i style="background:#${v.c.toString(16).padStart(6,'0')}"></i>${v.n}</span>`).join('')+
+  '<span><i style="border:1px solid #fff;background:none"></i>Vật thật</span><span><i style="background:#ff4d3d"></i>Camera lệch</span>'}
+
+$('#play').onclick=()=>{S.playing=!S.playing;const sc=D.scenes[S.scene];if(S.playing&&S.f>=sc.frames.length-1)S.f=0;$('#play').textContent=S.playing?'❚❚ Dừng':'▶ Phát'};
+$('#rate').onchange=e=>S.rate=+e.target.value;
+$('#ghost').onchange=e=>{S.ghost=e.target.checked;lastInt=-1};
+$('#fov').onchange=e=>S.fov=e.target.checked;
+$('#scene').onchange=e=>setScene(e.target.value);
+const seek=e=>{const r=$('#tl').getBoundingClientRect(),n=D.scenes[S.scene].frames.length;S.f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(n-1)};
+let drag=false;$('#tl').onpointerdown=e=>{drag=true;seek(e)};addEventListener('pointermove',e=>{if(drag)seek(e)});addEventListener('pointerup',()=>drag=false);
+addEventListener('keydown',e=>{const n=D.scenes[S.scene].frames.length;
+  if(e.code==='Space'){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')S.f=Math.min(n-1,Math.floor(S.f)+1);else if(e.key==='ArrowLeft')S.f=Math.max(0,Math.ceil(S.f)-1)});
+/* xoay / phóng góc nhìn: kéo chuột trái trên cảnh 3D, lăn chuột, nhấp đúp để về mặc định; chạm 1 ngón xoay, 2 ngón phóng */
+{const gl=$('#gl'),pts=new Map();let pinch=0;
+  gl.style.touchAction='none';gl.style.cursor='grab';
+  // bắt ở cả trang (không chỉ canvas) để các bảng HUD đè lên cảnh không chặn thao tác; bỏ qua nút, ô chọn, thanh thời gian
+  const ctl=e=>e.target.closest('button,select,input,label,a,#tl,#scene,#runs');
+  document.addEventListener('pointerdown',e=>{if(ctl(e)||e.button>0)return;pts.set(e.pointerId,[e.clientX,e.clientY]);gl.style.cursor='grabbing';document.body.style.cursor='grabbing'});
+  document.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===2){const[q1,q2]=[...pts.values()];const d0=Math.hypot(q1[0]-q2[0],q1[1]-q2[1]);pts.set(e.pointerId,[e.clientX,e.clientY]);
+      const[r1,r2]=[...pts.values()];const d1=Math.hypot(r1[0]-r2[0],r1[1]-r2[1]);if(d0>0)V.dist=Math.max(5,Math.min(90,V.dist*d0/d1));return}
+    V.az-=(e.clientX-p[0])*.006;V.el=Math.max(.05,Math.min(1.5,V.el+(e.clientY-p[1])*.005));pts.set(e.pointerId,[e.clientX,e.clientY])});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size){gl.style.cursor='grab';document.body.style.cursor=''}};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  addEventListener('wheel',e=>{if(e.target.closest('select,#info'))return;e.preventDefault();V.dist=Math.max(5,Math.min(90,V.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
+  document.addEventListener('dblclick',e=>{if(!ctl(e))Object.assign(V,V0)});
+  document.body.style.userSelect='none';
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>Object.assign(V,VIEWS[b.dataset.view]));
+}
+// đẩy tâm khung hình lên giữa phần KHÔNG bị thanh điều khiển che, để xe mình không bị che ở màn hình thấp
+function resize(){const w=innerWidth,h=innerHeight,b=Math.min(($('#bar')?.offsetHeight||0)+24,h*.45);R.setSize(w,h,false);
+  cam.aspect=w/h;cam.setViewOffset(w,h+b,0,b,w,h);cam.updateProjectionMatrix()}
+new ResizeObserver(()=>resize()).observe(document.querySelector('#bar'));
+addEventListener('resize',resize);
+
+let prev=performance.now();
+function loop(now){const dt=Math.min((now-prev)/1000,.1);prev=now;
+  if(D&&S.scene){const sc=D.scenes[S.scene],n=sc.frames.length;
+    if(S.playing){const k=Math.min(Math.floor(S.f),n-2),fd=Math.max(sc.frames[k+1].t-sc.frames[k].t,.2);S.f+=dt*S.rate/fd;
+      if(S.f>=n-1){S.f=n-1;S.playing=false;$('#play').textContent='▶ Phát'}}
+    render()}
+  requestAnimationFrame(loop)}
+
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;$('#loading').remove();
+  for(const[s,sc]of Object.entries(D.scenes)){const o=document.createElement('option');o.value=s;o.textContent=`${s} · ${sc.ly_do||sc.desc.slice(0,40)}`;$('#scene').appendChild(o)}
+  legend();resize();setScene(Object.keys(D.scenes)[0]);requestAnimationFrame(loop)});
+</script>
+</body>
+</html>

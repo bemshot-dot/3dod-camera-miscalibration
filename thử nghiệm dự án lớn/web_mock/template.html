@@ -1,0 +1,463 @@
+<title>Phát hiện lệch camera</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Bố cục: bàn thử cảm biến — mặt BEV lớn bên trái, bảng điều khiển + trạng thái bên phải, dải đồ thị thời gian bên dưới */
+:root {
+  --bg: #f1f4f8; --panel: #ffffff; --ink: #16202b; --muted: #5a6778; --line: #d6dde6; --grid: #e6ebf1;
+  --accent: #2459c4; --accent-soft: rgba(36, 89, 196, .16); --h2: #0d8f7d; --gt: #8792a1;
+  --ok: #1d7f47; --ok-soft: rgba(29, 127, 71, .12); --alert: #c94a12; --alert-soft: rgba(201, 74, 18, .14);
+  --cam: rgba(36, 89, 196, .05); --cam-hit: rgba(201, 74, 18, .13); --ego: #16202b;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d131a; --panel: #141c25; --ink: #e5eaf0; --muted: #94a1b2; --line: #263240; --grid: #1c2632;
+  --accent: #6ea2ff; --accent-soft: rgba(110, 162, 255, .2); --h2: #38c4ad; --gt: #7c8796;
+  --ok: #4fc282; --ok-soft: rgba(79, 194, 130, .14); --alert: #ff8b45; --alert-soft: rgba(255, 139, 69, .16);
+  --cam: rgba(110, 162, 255, .05); --cam-hit: rgba(255, 139, 69, .15); --ego: #e5eaf0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d131a; --panel: #141c25; --ink: #e5eaf0; --muted: #94a1b2; --line: #263240; --grid: #1c2632;
+  --accent: #6ea2ff; --accent-soft: rgba(110, 162, 255, .2); --h2: #38c4ad; --gt: #7c8796;
+  --ok: #4fc282; --ok-soft: rgba(79, 194, 130, .14); --alert: #ff8b45; --alert-soft: rgba(255, 139, 69, .16);
+  --cam: rgba(110, 162, 255, .05); --cam-hit: rgba(255, 139, 69, .15); --ego: #e5eaf0; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--muted); }
+.mock { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border: 1px dashed var(--line);
+  border-radius: 8px; color: var(--muted); font-size: 13.5px; max-width: 100%; }
+.mock b { color: var(--ink); font-weight: 600; }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.bev { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.bev canvas { width: 100%; aspect-ratio: 1 / 1; display: block; max-width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+
+.side { display: grid; gap: 14px; min-width: 0; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; }
+.pill { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  font-weight: 600; font-size: 14px; background: var(--ok-soft); color: var(--ok); }
+.pill.alert { background: var(--alert-soft); color: var(--alert); }
+.pill.watch { background: var(--accent-soft); color: var(--accent); }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+.alarm-line { margin: 0; font-size: 14px; color: var(--muted); min-height: 1.5em; }
+.alarm-line b { color: var(--ink); }
+.readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.readouts div { display: grid; gap: 2px; min-width: 0; }
+.readouts dt { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+.readouts dd { margin: 0; font-family: var(--f-mono); font-size: 18px; font-variant-numeric: tabular-nums; }
+
+.controls { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field > label, .field > .lbl { font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-size: 13.5px; padding: 6px 11px; border-radius: 7px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.seg button:focus-visible, .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
+.val { font-family: var(--f-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: 3.5em; }
+.toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+.player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.btn { font: inherit; font-weight: 600; font-size: 14px; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--panel); cursor: pointer; min-width: 5.5em; }
+
+.timeline { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.timeline h2, .explain h2 { font-family: var(--f-display); font-weight: 600; font-size: 17px; margin: 0; }
+.timeline canvas { width: 100%; height: 300px; display: block; }
+.explain { display: grid; gap: 10px; max-width: 76ch; }
+.explain ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.explain p { margin: 0; color: var(--muted); font-size: 14px; }
+code { font-family: var(--f-mono); font-size: .92em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Nghiên cứu khả thi · 3DOD chỉ dùng camera · nuScenes-mini</div>
+    <h1>Phát hiện camera vừa bị lệch</h1>
+    <p class="lede">Khi một camera bị xoay lệch, mọi vật nó thấy bị xoay theo. Bộ phát hiện so vị trí từng vật giữa hai khung liên tiếp, cộng dồn độ lệch góc phương vị bằng CUSUM, và báo động khi tổng vượt ngưỡng.</p>
+    <div class="mock" role="note"><span aria-hidden="true">◇</span><span><b>Bản mô phỏng.</b> Vị trí vật và chuyển động của xe là nhãn thật của nuScenes-mini; dự đoán của mô hình, độ lệch camera và "quán tính" của bộ nhớ là mô phỏng, chưa phải kết quả StreamPETR.</span></div>
+  </header>
+
+  <section class="bench">
+    <div class="bev">
+      <canvas id="bev" width="800" height="800" aria-label="Bản đồ nhìn từ trên xuống quanh xe, bán kính 50 mét"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="border:1.5px solid var(--gt)"></i>Vật thật</span>
+        <span><i class="sw" style="background:var(--accent)"></i>Dự đoán, lệch &lt; 1 m</span>
+        <span><i class="sw" style="background:var(--alert)"></i>Dự đoán, lệch ≥ 1 m</span>
+        <span><i class="sw" style="background:var(--cam-hit);border:1px solid var(--alert)"></i>Camera đang bị lệch</span>
+        <span>Vòng: 10 / 30 / 50 m</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="status" aria-live="polite">
+        <span class="pill" id="pill"><i></i><span id="pillText">Bình thường</span></span>
+        <p class="alarm-line" id="alarmLine"></p>
+        <dl class="readouts">
+          <div><dt>Khung</dt><dd id="rFrame">0</dd></div>
+          <div><dt>Thời gian</dt><dd id="rTime">0,0 s</dd></div>
+          <div><dt>Góc lệch thật</dt><dd id="rTrue">0,0°</dd></div>
+          <div><dt>Mô hình đang thấy lệch</dt><dd id="rSeen">0,0°</dd></div>
+          <div><dt>Recall @1 m</dt><dd id="rRecall">–</dd></div>
+          <div><dt>CUSUM / ngưỡng</dt><dd id="rCusum">–</dd></div>
+        </dl>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <span class="lbl" id="lblScen">Tình huống</span>
+          <div class="seg" role="group" aria-labelledby="lblScen" id="scen">
+            <button type="button" data-v="normal">Bình thường</button>
+            <button type="button" data-v="sudden">Lệch đột ngột (khung 20)</button>
+            <button type="button" data-v="temporary">Lệch tạm thời (15–19)</button>
+            <button type="button" data-v="fromstart">Lệch từ đầu</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="angle">Góc lệch yaw</label>
+          <div class="row"><input id="angle" type="range" min="0.5" max="5" step="0.5" value="5"><span class="val" id="angleVal">5,0°</span></div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="lblCam">Camera bị lệch</span>
+          <div class="seg" role="group" aria-labelledby="lblCam" id="cam">
+            <button type="button" data-v="ALL">Cả 6 camera</button>
+            <button type="button" data-v="FRONT">Chỉ CAM_FRONT</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="toggle" for="mem"><input id="mem" type="checkbox" checked>Bộ nhớ thời gian (quán tính kiểu StreamPETR)</label>
+        </div>
+        <div class="field">
+          <label for="scene">Cảnh</label>
+          <select id="scene"></select>
+        </div>
+        <div class="player">
+          <button class="btn" id="play" type="button">Phát</button>
+          <input id="frame" type="range" min="0" max="39" step="1" value="0" aria-label="Khung hình">
+          <span class="val" id="frameVal">0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="timeline">
+    <h2>Tín hiệu theo thời gian</h2>
+    <canvas id="chart" width="1200" height="300" aria-label="Đồ thị độ lệch phương vị, CUSUM và recall theo khung"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--accent)"></i>Lệch phương vị mỗi khung (trung vị, độ)</span>
+      <span><i class="sw" style="background:var(--h2)"></i>Trước − sau (giả thuyết H2)</span>
+      <span><i class="sw" style="background:var(--ink)"></i>CUSUM</span>
+      <span><i class="sw" style="background:var(--alert)"></i>Ngưỡng / lúc báo động</span>
+      <span><i class="sw" style="border:1.5px solid var(--muted)"></i>Recall @1 m (dưới)</span>
+    </div>
+  </section>
+
+  <section class="explain">
+    <h2>Cách đọc</h2>
+    <ul>
+      <li><b>Lệch đột ngột</b>: từ khung 20 camera bị xoay. Hộp dự đoán trượt ngang, vật xa trượt nhiều hơn (lệch ≈ r · sin θ). CUSUM vọt lên và báo động sau vài khung.</li>
+      <li><b>Bộ nhớ thời gian</b>: bật lên thì mô hình "thấy" góc lệch tăng dần chứ không nhảy ngay, giống thí nghiệm C/D với StreamPETR. Tắt đi thì so độ trễ phát hiện.</li>
+      <li><b>Lệch tạm thời</b>: camera lệch rồi trở lại đúng. Bộ phát hiện bắt được cả lúc lệch; với bộ nhớ, hộp mất vài khung mới về đúng chỗ.</li>
+      <li><b>Lệch từ đầu</b>: không có thay đổi nào để CUSUM bắt. Nhưng khi xe chạy, vật phía trước và phía sau trôi ngược chiều nhau, nên đường xanh lục "trước − sau" lệch khỏi 0. Đó là giả thuyết H2 cần kiểm tra trên dữ liệu thật.</li>
+    </ul>
+    <p>Ngưỡng CUSUM được chọn trên các lần chạy "bình thường" với nhiễu khác hạt giống, nhân hệ số 1,2. Dự đoán mô phỏng = vị trí thật + nhiễu khoảng 0,2–0,45 m, bỏ ngẫu nhiên 6% vật. Bộ nhớ mô phỏng: góc mô hình thấy tiến về góc thật 35% mỗi khung.</p>
+  </section>
+</div>
+
+<script>
+const DATA = __DATA__;
+(function () {
+  'use strict';
+  const D2R = Math.PI / 180;
+  const CAMS = [ // tâm hướng nhìn (độ, dương = sang trái) và nửa góc nhìn
+    { n: 'CAM_FRONT', c: 0, h: 35 }, { n: 'CAM_FRONT_LEFT', c: 55, h: 35 }, { n: 'CAM_FRONT_RIGHT', c: -55, h: 35 },
+    { n: 'CAM_BACK_LEFT', c: 110, h: 35 }, { n: 'CAM_BACK_RIGHT', c: -110, h: 35 }, { n: 'CAM_BACK', c: 180, h: 55 } ];
+  const FRONT_CAM_POS = [1.7, 0];
+  const ONSET = 20, TMP_START = 15, TMP_END = 20, ALPHA = 0.35, K = 0.5, NMAX = 30, ZCLIP = 4, RMIN = 8, RMAX = 45;
+
+  const S = { scene: Object.keys(DATA)[0], scen: 'sudden', angle: 5, cam: 'ALL', mem: true, frame: 24, playing: false };
+  const $ = id => document.getElementById(id);
+  const fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',').replace('-', '−') : '–');
+
+  // ---------- số ngẫu nhiên tất định ----------
+  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function noiseFor(id, t, seed) { const r = rng(id * 7919 + t * 104729 + seed * 1299709);
+    const u1 = Math.max(r(), 1e-9), u2 = r(), u3 = r(), u4 = r(), drop = r();
+    const g1 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    const g2 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
+    const g3 = Math.sqrt(-2 * Math.log(Math.max(u3, 1e-9))) * Math.cos(2 * Math.PI * u4);
+    const g4 = Math.sqrt(-2 * Math.log(Math.max(u3, 1e-9))) * Math.sin(2 * Math.PI * u4);
+    return { g1, g2, g3, g4, drop }; }
+
+  // ---------- hình học ----------
+  const toEgo = (e, x, y) => { const dx = x - e[0], dy = y - e[1], c = Math.cos(e[2]), s = Math.sin(e[2]);
+    return [c * dx + s * dy, -s * dx + c * dy]; };
+  const toGlobal = (e, x, y) => { const c = Math.cos(e[2]), s = Math.sin(e[2]); return [e[0] + c * x - s * y, e[1] + s * x + c * y]; };
+  const rot = (p, c, a) => { const ca = Math.cos(a), sa = Math.sin(a), x = p[0] - c[0], y = p[1] - c[1];
+    return [c[0] + ca * x - sa * y, c[1] + sa * x + ca * y]; };
+  const wrapDeg = a => ((a + 180) % 360 + 360) % 360 - 180;
+  const azDeg = p => Math.atan2(p[1], p[0]) / D2R;
+  const inFront = az => Math.abs(az) <= 35;
+  const inBack = az => Math.abs(wrapDeg(az - 180)) <= 55;
+  const median = v => { if (!v.length) return NaN; const s = [...v].sort((a, b) => a - b), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+  function trueAngle(scen, ang, t) {
+    if (scen === 'sudden') return t >= ONSET ? ang : 0;
+    if (scen === 'temporary') return t >= TMP_START && t < TMP_END ? ang : 0;
+    if (scen === 'fromstart') return ang;
+    return 0;
+  }
+
+  // ---------- mô phỏng một lần chạy ----------
+  function simulate(sceneKey, p, seed) {
+    const F = DATA[sceneKey].frames, out = [];
+    let phi = 0;
+    for (let t = 0; t < F.length; t++) {
+      const tau = trueAngle(p.scen, p.angle, t);
+      phi = !p.mem || t === 0 ? tau : phi + ALPHA * (tau - phi);
+      const e = F[t].ego, objs = [];
+      let hit = 0, tot = 0;
+      for (const o of F[t].o) {
+        const [id, cls, gx, gy, w, l, yaw, vx, vy] = o;
+        const pe = toEgo(e, gx, gy), r = Math.hypot(pe[0], pe[1]);
+        const affected = p.cam === 'ALL' || inFront(azDeg(pe));
+        const a = affected ? phi * D2R : 0;
+        const c = p.cam === 'ALL' ? [0, 0] : FRONT_CAM_POS;
+        const nz = noiseFor(id, t, seed), sig = 0.2 + 0.005 * r;
+        let q = a ? rot(pe, c, a) : pe;
+        q = [q[0] + nz.g1 * sig, q[1] + nz.g2 * sig];
+        const va = Math.cos(a), vb = Math.sin(a);
+        const pv = [va * vx - vb * vy + nz.g3 * 0.15, vb * vx + va * vy + nz.g4 * 0.15];
+        const missed = nz.drop < 0.06;
+        const off = Math.hypot(q[0] - pe[0], q[1] - pe[1]);
+        if (r <= 50) { tot++; if (!missed && off < 1) hit++; }
+        objs.push({ id, cls, gt: pe, w, l, yawE: yaw - e[2], pred: missed ? null : q, predYawE: yaw - e[2] + a,
+                    predG: missed ? null : toGlobal(e, q[0], q[1]), pv, off });
+      }
+      out.push({ t, tau, phi, objs, recall: tot ? hit / tot : NaN, time: F[t].t });
+    }
+    // tín hiệu: lệch phương vị giữa khung t-1 (đẩy tới bằng vận tốc) và khung t, khớp theo id (bản mô phỏng)
+    for (let t = 0; t < out.length; t++) {
+      out[t].med = NaN; out[t].n = 0; out[t].h2 = NaN;
+      if (t === 0) continue;
+      const e = F[t].ego, dt = F[t].t - F[t - 1].t, prev = new Map();
+      for (const o of out[t - 1].objs) if (o.predG) prev.set(o.id, o);
+      const all = [], fr = [], bk = [];
+      for (const o of out[t].objs) {
+        if (!o.pred) continue;
+        const pr = prev.get(o.id); if (!pr) continue;
+        const g = [pr.predG[0] + pr.pv[0] * dt, pr.predG[1] + pr.pv[1] * dt];
+        const a = toEgo(e, g[0], g[1]), b = o.pred, r = Math.hypot(b[0], b[1]);
+        if (r < RMIN || r > RMAX) continue;
+        const d = wrapDeg(azDeg(b) - azDeg(a)), az = azDeg(b);
+        all.push(d); if (inFront(az)) fr.push(d); if (inBack(az)) bk.push(d);
+      }
+      if (all.length >= 3) { out[t].med = median(all); out[t].n = all.length; }
+      if (fr.length >= 3 && bk.length >= 3) out[t].h2 = median(fr) - median(bk);
+    }
+    return out;
+  }
+
+  // ---------- hiệu chỉnh ngưỡng trên các lần chạy bình thường ----------
+  function zOf(fr, scale) { return Number.isFinite(fr.med) ? Math.max(-ZCLIP, Math.min(ZCLIP, fr.med * Math.sqrt(Math.min(fr.n, NMAX)) / scale)) : 0; }
+  function cusum(run, scale) { let sp = 0, sn = 0; return run.map(fr => { const z = zOf(fr, scale);
+    sp = Math.max(0, sp + z - K); sn = Math.max(0, sn - z - K); return { sp, sn, stat: Math.max(sp, sn) }; }); }
+  const CAL = (function () {
+    const normal = { scen: 'normal', angle: 0, cam: 'ALL', mem: true }, runs = [];
+    for (const k of Object.keys(DATA)) for (const seed of [11, 12, 13]) runs.push(simulate(k, normal, seed));
+    const v = []; runs.forEach(r => r.forEach(fr => { if (Number.isFinite(fr.med)) v.push(fr.med * Math.sqrt(Math.min(fr.n, NMAX))); }));
+    const m = median(v), scale = Math.max(1.4826 * median(v.map(x => Math.abs(x - m))), 0.05);
+    let mx = 0; runs.forEach(r => cusum(r, scale).forEach(c => { mx = Math.max(mx, c.stat); }));
+    return { scale, h: 1.2 * Math.max(mx, 1) };
+  })();
+
+  // ---------- trạng thái hiện tại ----------
+  let RUN = null, CS = null, ALARM = null;
+  function recompute() {
+    RUN = simulate(S.scene, S, 1);
+    CS = cusum(RUN, CAL.scale);
+    ALARM = null;
+    for (let t = 0; t < CS.length; t++) if (CS[t].stat > CAL.h) { ALARM = t; break; }
+    if (ALARM !== null) { // điểm bắt đầu thay đổi: lần cuối nhánh CUSUM vượt ngưỡng còn bằng 0
+      const up = CS[ALARM].sp >= CS[ALARM].sn; let st = 0;
+      for (let t = ALARM; t >= 0; t--) if ((up ? CS[t].sp : CS[t].sn) === 0) { st = t + 1; break; }
+      ALARM = { t: ALARM, start: st };
+    }
+    $('frame').max = RUN.length - 1;
+    if (S.frame > RUN.length - 1) S.frame = RUN.length - 1;
+  }
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  // ---------- vẽ BEV ----------
+  function drawBEV() {
+    const cv = $('bev'), dpr = window.devicePixelRatio || 1, size = cv.clientWidth;
+    if (!size) return;
+    cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const C = { panel: css('--panel'), grid: css('--grid'), line: css('--line'), muted: css('--muted'), gt: css('--gt'),
+      acc: css('--accent'), accS: css('--accent-soft'), alert: css('--alert'), cam: css('--cam'), camHit: css('--cam-hit'), ego: css('--ego') };
+    const cx = size / 2, cy = size / 2, sc = (size / 2 - 6) / 50;
+    const P = (x, y) => [cx - y * sc, cy - x * sc]; // trục x của xe hướng lên, y sang trái
+    g.fillStyle = C.panel; g.fillRect(0, 0, size, size);
+    const fr = RUN[S.frame], alarmed = ALARM && S.frame >= ALARM.t;
+    // vùng nhìn của camera
+    for (const cam of CAMS) {
+      const lit = fr.tau !== 0 && (S.cam === 'ALL' || cam.n === 'CAM_FRONT');
+      g.beginPath(); g.moveTo(cx, cy);
+      const a0 = (cam.c - cam.h) * D2R, a1 = (cam.c + cam.h) * D2R;
+      // góc màn hình: hướng lên là 0, sang trái là dương
+      g.arc(cx, cy, 50 * sc, -Math.PI / 2 - a1, -Math.PI / 2 - a0);
+      g.closePath(); g.fillStyle = lit ? C.camHit : C.cam; g.fill();
+      if (lit && alarmed) { g.strokeStyle = C.alert; g.lineWidth = 1.5; g.stroke(); }
+    }
+    // vòng khoảng cách
+    g.lineWidth = 1; g.font = '500 11px ' + css('--f-mono'); g.fillStyle = C.muted; g.textAlign = 'left';
+    for (const r of [10, 30, 50]) { g.beginPath(); g.arc(cx, cy, r * sc, 0, 2 * Math.PI);
+      g.strokeStyle = r === 30 ? C.line : C.grid; g.setLineDash(r === 30 ? [5, 4] : []); g.stroke(); g.setLineDash([]);
+      g.fillText(r + ' m', cx + 4, cy - r * sc + 13); }
+    // hộp
+    const box = (c, w, l, yaw) => { const ca = Math.cos(yaw), sa = Math.sin(yaw), pts = [[l / 2, w / 2], [l / 2, -w / 2], [-l / 2, -w / 2], [-l / 2, w / 2]]
+      .map(([a, b]) => P(c[0] + ca * a - sa * b, c[1] + sa * a + ca * b)); g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach(q => g.lineTo(...q)); g.closePath(); };
+    for (const o of fr.objs) { if (Math.hypot(o.gt[0], o.gt[1]) > 52) continue;
+      box(o.gt, o.w, o.l, o.yawE); g.strokeStyle = C.gt; g.lineWidth = 1.2; g.stroke(); }
+    for (const o of fr.objs) { if (!o.pred || Math.hypot(o.pred[0], o.pred[1]) > 52) continue;
+      const bad = o.off >= 1;
+      if (o.off >= 0.5) { g.beginPath(); g.moveTo(...P(o.gt[0], o.gt[1])); g.lineTo(...P(o.pred[0], o.pred[1])); g.strokeStyle = bad ? C.alert : C.acc; g.lineWidth = 1; g.stroke(); }
+      box(o.pred, o.w, o.l, o.predYawE); g.globalAlpha = 0.55; g.fillStyle = bad ? C.alert : C.acc; g.fill(); g.globalAlpha = 1; }
+    // xe mình
+    box([0, 0], 1.9, 4.6, 0); g.fillStyle = C.ego; g.fill();
+    g.beginPath(); g.moveTo(...P(3.4, 0)); g.lineTo(...P(2.4, 0.8)); g.lineTo(...P(2.4, -0.8)); g.closePath(); g.fill();
+    g.fillStyle = C.muted; g.textAlign = 'center'; g.fillText('↑ hướng xe chạy', cx, 16);
+  }
+
+  // ---------- vẽ đồ thị thời gian ----------
+  function drawChart() {
+    const cv = $('chart'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const C = { panel: css('--panel'), grid: css('--grid'), line: css('--line'), muted: css('--muted'), ink: css('--ink'),
+      acc: css('--accent'), h2: css('--h2'), alert: css('--alert') };
+    g.fillStyle = C.panel; g.fillRect(0, 0, W, H);
+    const L = 44, R = 46, T = 10, gap = 26, Hb = 62, Ht = H - T - gap - Hb - 22;
+    const N = RUN.length, X = t => L + (W - L - R) * t / Math.max(N - 1, 1);
+    const meds = RUN.map(f => f.med).concat(RUN.map(f => f.h2)).filter(Number.isFinite);
+    const ymax = Math.max(1.5, Math.ceil(Math.max(...meds.map(Math.abs), 0) * 1.15 * 2) / 2);
+    const Y = v => T + Ht / 2 - (v / ymax) * (Ht / 2);
+    const cmax = Math.max(CAL.h * 1.5, ...CS.map(c => c.stat)) * 1.05, YC = v => T + Ht - (v / cmax) * Ht;
+    g.font = '500 11px ' + css('--f-mono');
+    // lưới + trục trái (độ)
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.muted; g.textAlign = 'right';
+    for (const v of [-ymax, -ymax / 2, 0, ymax / 2, ymax]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(fmt(v, 1) + '°', L - 6, Y(v) + 4); }
+    g.strokeStyle = C.line; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
+    // trục phải (CUSUM)
+    g.textAlign = 'left'; for (const v of [0, cmax / 2, cmax]) g.fillText(fmt(v, 0), W - R + 6, YC(v) + 4);
+    // vạch khởi đầu lệch thật
+    const marks = [];
+    if (S.scen === 'sudden') marks.push([ONSET, 'bắt đầu lệch']);
+    if (S.scen === 'temporary') { marks.push([TMP_START, 'bắt đầu lệch']); marks.push([TMP_END, 'hết lệch']); }
+    g.setLineDash([3, 3]); g.strokeStyle = C.muted;
+    for (const [t, lab] of marks) { g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), T + Ht + gap + Hb); g.stroke(); g.fillStyle = C.muted; g.textAlign = 'left'; g.fillText(lab, X(t) + 4, T + 11); }
+    g.setLineDash([]);
+    // thanh lệch phương vị
+    const bw = Math.max(2, (W - L - R) / N * 0.55);
+    RUN.forEach((f, t) => { if (!Number.isFinite(f.med)) return; g.fillStyle = C.acc; g.globalAlpha = t <= S.frame ? 0.9 : 0.3;
+      const y0 = Y(0), y1 = Y(f.med); g.fillRect(X(t) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0) || 1); });
+    g.globalAlpha = 1;
+    // đường H2
+    g.strokeStyle = C.h2; g.lineWidth = 1.6; g.setLineDash([5, 3]); g.beginPath(); let pen = false;
+    RUN.forEach((f, t) => { if (!Number.isFinite(f.h2)) { pen = false; return; } const y = Math.max(T, Math.min(T + Ht, Y(f.h2)));
+      pen ? g.lineTo(X(t), y) : g.moveTo(X(t), y); pen = true; }); g.stroke(); g.setLineDash([]);
+    // ngưỡng + CUSUM
+    g.strokeStyle = C.alert; g.lineWidth = 1.2; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(L, YC(CAL.h)); g.lineTo(W - R, YC(CAL.h)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); CS.forEach((c, t) => { t ? g.lineTo(X(t), YC(c.stat)) : g.moveTo(X(t), YC(c.stat)); }); g.stroke();
+    if (ALARM) { g.fillStyle = C.alert; g.beginPath(); g.arc(X(ALARM.t), YC(CS[ALARM.t].stat), 5, 0, 2 * Math.PI); g.fill();
+      g.textAlign = 'left'; g.fillText('báo động', X(ALARM.t) + 8, YC(CS[ALARM.t].stat) - 6); }
+    // recall @1 m
+    const yb0 = T + Ht + gap, YR = v => yb0 + Hb - v * Hb;
+    g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText('100%', L - 6, YR(1) + 4); g.fillText('0%', L - 6, YR(0) + 4);
+    g.textAlign = 'left'; g.fillText('Recall @1 m', L + 4, yb0 - 4);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(L, yb0, W - L - R, Hb);
+    g.strokeStyle = C.ink; g.lineWidth = 1.6; g.beginPath(); RUN.forEach((f, t) => { const y = YR(Number.isFinite(f.recall) ? f.recall : 0); t ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }); g.stroke();
+    // trục x
+    g.fillStyle = C.muted; g.textAlign = 'center';
+    for (let t = 0; t < N; t += 5) g.fillText(String(t), X(t), H - 6);
+    // con trỏ khung hiện tại
+    g.strokeStyle = C.ink; g.globalAlpha = 0.35; g.lineWidth = 1; g.beginPath(); g.moveTo(X(S.frame), T); g.lineTo(X(S.frame), yb0 + Hb); g.stroke(); g.globalAlpha = 1;
+  }
+
+  // ---------- bảng trạng thái ----------
+  function updateStatus() {
+    const f = RUN[S.frame], c = CS[S.frame];
+    $('rFrame').textContent = S.frame + ' / ' + (RUN.length - 1);
+    $('rTime').textContent = fmt(f.time, 1) + ' s';
+    $('rTrue').textContent = fmt(f.tau, 1) + '°';
+    $('rSeen').textContent = fmt(f.phi, 1) + '°';
+    $('rRecall').textContent = Number.isFinite(f.recall) ? Math.round(f.recall * 100) + '%' : '–';
+    $('rCusum').textContent = fmt(c.stat, 1) + ' / ' + fmt(CAL.h, 1);
+    const pill = $('pill'), txt = $('pillText'), line = $('alarmLine');
+    pill.className = 'pill';
+    if (ALARM && S.frame >= ALARM.t) {
+      pill.classList.add('alert'); txt.textContent = 'Phát hiện camera lệch';
+      let est = 0; for (let t = ALARM.start; t <= S.frame; t++) if (Number.isFinite(RUN[t].med)) est += RUN[t].med;
+      const onset = S.scen === 'sudden' ? ONSET : S.scen === 'temporary' ? TMP_START : null;
+      const delay = onset !== null && ALARM.t >= onset ? ` · trễ <b>${ALARM.t - onset} khung (${fmt((ALARM.t - onset) * 0.5, 1)} s)</b>` : (onset === null ? ' · <b>báo nhầm</b> (không có thay đổi)' : ' · <b>báo trước khi lệch</b>');
+      line.innerHTML = `Báo động ở khung <b>${ALARM.t}</b>${delay}. Góc ước lượng đến nay: <b>${fmt(est, 1)}°</b>.`;
+    } else if (c.stat > CAL.h * 0.5) {
+      pill.classList.add('watch'); txt.textContent = 'Đang tích luỹ bằng chứng'; line.innerHTML = 'CUSUM đã vượt nửa ngưỡng.';
+    } else {
+      txt.textContent = 'Bình thường';
+      line.innerHTML = S.scen === 'fromstart' ? 'Không có thay đổi để CUSUM bắt. Xem đường "trước − sau" trên đồ thị.' : 'Chưa có dấu hiệu camera lệch.';
+    }
+    $('frame').value = S.frame; $('frameVal').textContent = S.frame;
+  }
+
+  function render() { drawBEV(); drawChart(); updateStatus(); }
+  function full() { recompute(); render(); }
+
+  // ---------- điều khiển ----------
+  function bindSeg(id, key) { const el = $(id); const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[key])));
+    el.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; S[key] = b.dataset.v; sync(); full(); }); sync(); }
+  bindSeg('scen', 'scen'); bindSeg('cam', 'cam');
+  $('angle').addEventListener('input', e => { S.angle = +e.target.value; $('angleVal').textContent = fmt(S.angle, 1) + '°'; full(); });
+  $('mem').addEventListener('change', e => { S.mem = e.target.checked; full(); });
+  const sel = $('scene');
+  for (const k of Object.keys(DATA)) { const o = document.createElement('option'); o.value = k; o.textContent = k + ' · ' + DATA[k].desc; sel.appendChild(o); }
+  sel.addEventListener('change', e => { S.scene = e.target.value; full(); });
+  $('frame').addEventListener('input', e => { S.frame = +e.target.value; render(); });
+  let timer = null;
+  function stop() { S.playing = false; clearInterval(timer); timer = null; $('play').textContent = 'Phát'; }
+  $('play').addEventListener('click', () => {
+    if (S.playing) { stop(); return; }
+    if (S.frame >= RUN.length - 1) S.frame = 0;
+    S.playing = true; $('play').textContent = 'Dừng';
+    timer = setInterval(() => { if (S.frame >= RUN.length - 1) { stop(); return; } S.frame++; render(); }, 500);
+  });
+  window.addEventListener('resize', render);
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  full();
+})();
+</script>

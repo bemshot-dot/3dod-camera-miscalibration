@@ -1,0 +1,2111 @@
+{
+ "ten": "co_san_2",
+ "truc": "yaw",
+ "mo_ta": {
+  "goc": 2,
+  "tu": 0,
+  "cam": "tat_ca"
+ },
+ "canh": {
+  "scene-0003": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0012": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0013": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0014": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0015": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0016": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0017": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0018": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0035": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0036": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0038": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0039": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0092": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0093": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0094": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0095": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0096": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0097": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0098": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0099": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0100": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0101": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0102": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0103": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0104": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0105": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0106": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0107": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0108": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0109": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0110": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0221": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0268": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0269": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0270": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0271": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0272": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0273": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0274": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0275": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0276": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0277": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0278": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0329": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0330": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0331": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0332": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0344": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0345": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 39
+  },
+  "scene-0346": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0519": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0520": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0521": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0522": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0523": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0524": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0552": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0553": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0554": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0555": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0556": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0557": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0558": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0559": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0560": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0561": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0562": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0563": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0564": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0565": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0625": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0626": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0627": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0629": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0630": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0632": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0633": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0634": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0635": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0636": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0637": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0638": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0770": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0771": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0775": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0777": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0778": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0780": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0781": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0782": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0783": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0784": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0794": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0795": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0796": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0797": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0798": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0799": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0800": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0802": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0904": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0905": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0906": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0907": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0908": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0909": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0910": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0911": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0912": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0913": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0914": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0915": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0916": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0917": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0919": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0920": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0921": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0922": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0923": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0924": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0925": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0926": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0927": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0928": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0929": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0930": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0931": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0962": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0963": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0966": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0967": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0968": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-0969": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0971": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-0972": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-1059": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1060": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1061": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-1062": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1063": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1064": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1065": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1066": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1067": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1068": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1069": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1070": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 41
+  },
+  "scene-1071": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1072": {
+   "goc": 2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  },
+  "scene-1073": {
+   "goc": -2.0,
+   "khung_lech": 0,
+   "khung_het": null,
+   "camera": [
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT",
+    "CAM_BACK_RIGHT",
+    "CAM_BACK",
+    "CAM_BACK_LEFT",
+    "CAM_FRONT_LEFT"
+   ],
+   "so_khung": 40
+  }
+ }
+}

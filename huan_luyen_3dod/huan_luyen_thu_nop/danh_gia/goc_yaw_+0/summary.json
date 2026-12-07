@@ -1,0 +1,21 @@
+{
+ "tag": "goc_yaw_+0",
+ "mAP": 44.74281696853603,
+ "NDS": 48.391257699069165,
+ "mAP_7": 63.918309955051484,
+ "AP": {
+  "car": 72.5,
+  "truck": 80.3,
+  "bus": 66.1,
+  "trailer": 0.0,
+  "construction_vehicle": 0.0,
+  "pedestrian": 61.2,
+  "motorcycle": 52.8,
+  "bicycle": 36.7,
+  "traffic_cone": 77.8,
+  "barrier": 0.0
+ },
+ "mATE": 0.6294309868362985,
+ "mAOE": 0.572802127255766,
+ "mAVE": 0.4466473527606426
+}

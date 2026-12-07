@@ -1,0 +1,18 @@
+# Raw detector outputs and archives (too large for GitHub; kept offline)
+results_nusc.json
+*.tgz
+*.tar.gz
+*.zip
+*.pth
+*.pt
+*.pkl
+meta_val.json
+# Intermediate / tooling
+_tam/
+_edge/
+__pycache__/
+.ipynb_checkpoints/
+results_nusc.json.gz
+# Duplicate copy of the demo pulled from the server, and the old mini-set demo
+**/ket_qua_vast/goi/web_val_out/
+**/web_val/_mini_cu/

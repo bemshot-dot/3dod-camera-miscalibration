@@ -1,0 +1,29 @@
+﻿tag,scene,goc_that,khung_lech,camera_that,H1,H2,H2_camera,H2_goc,bao_dong,nhanh,ket_qua
+C1_from20,scene-0103,1.0,20.0,cả xe,24.0,,,,24.0,H1,"phát hiện, trễ 4 khung (2.0 s)"
+C1_from20,scene-0916,1.0,20.0,cả xe,,29.0,CAM_BACK_RIGHT,1.71,29.0,H2,"phát hiện, trễ 9 khung (4.5 s)"
+C2_from20,scene-0103,2.0,20.0,cả xe,22.0,38.0,CAM_BACK_RIGHT,3.83,22.0,H1,"phát hiện, trễ 2 khung (1.0 s)"
+C2_from20,scene-0916,2.0,20.0,cả xe,35.0,28.0,CAM_BACK_RIGHT,2.59,28.0,H2,"phát hiện, trễ 8 khung (4.0 s)"
+C_from20,scene-0103,5.0,20.0,cả xe,23.0,31.0,CAM_FRONT,5.6,23.0,H1,"phát hiện, trễ 3 khung (1.5 s)"
+C_from20,scene-0916,5.0,20.0,cả xe,30.0,26.0,CAM_BACK_RIGHT,5.35,26.0,H2,"phát hiện, trễ 6 khung (3.0 s)"
+Cfront2_from20,scene-0103,2.0,20.0,CAM_FRONT,,,,,,,bỏ sót
+Cfront2_from20,scene-0916,2.0,20.0,CAM_FRONT,,34.0,CAM_FRONT,1.4,34.0,H2,"phát hiện, trễ 14 khung (7.0 s)"
+Cfront5_from20,scene-0103,5.0,20.0,CAM_FRONT,,30.0,CAM_FRONT,6.8,30.0,H2,"phát hiện, trễ 10 khung (5.0 s)"
+Cfront5_from20,scene-0916,5.0,20.0,CAM_FRONT,,28.0,CAM_FRONT,2.99,28.0,H2,"phát hiện, trễ 8 khung (4.0 s)"
+D_15to20,scene-0103,5.0,15.0,cả xe,,,,,,,bỏ sót
+D_15to20,scene-0916,5.0,15.0,cả xe,,28.0,CAM_BACK_RIGHT,2.21,28.0,H2,"phát hiện, trễ 13 khung (6.5 s)"
+train_base,scene-0061,,,–,,,,,,,đúng (không báo)
+train_base,scene-0553,,,–,,,,,,,đúng (không báo)
+train_base,scene-0655,,,–,,,,,,,đúng (không báo)
+train_base,scene-0757,,,–,,,,,,,đúng (không báo)
+train_base,scene-0796,,,–,,,,,,,đúng (không báo)
+train_base,scene-1077,,,–,,,,,,,đúng (không báo)
+train_base,scene-1094,,,–,,,,,,,đúng (không báo)
+train_base,scene-1100,,,–,,,,,,,đúng (không báo)
+yaw_+0,scene-0103,,,–,,,,,,,đúng (không báo)
+yaw_+0,scene-0916,,,–,,,,,,,đúng (không báo)
+yaw_+1,scene-0103,1.0,0.0,cả xe,,39.0,CAM_BACK,1.07,39.0,H2,"phát hiện, trễ 39 khung (19.5 s)"
+yaw_+1,scene-0916,1.0,0.0,cả xe,,28.0,CAM_BACK_RIGHT,2.02,28.0,H2,"phát hiện, trễ 28 khung (14.0 s)"
+yaw_+2,scene-0103,2.0,0.0,cả xe,,38.0,CAM_BACK_RIGHT,4.02,38.0,H2,"phát hiện, trễ 38 khung (19.0 s)"
+yaw_+2,scene-0916,2.0,0.0,cả xe,,27.0,CAM_BACK_RIGHT,2.88,27.0,H2,"phát hiện, trễ 27 khung (13.5 s)"
+yaw_+5,scene-0103,5.0,0.0,cả xe,,30.0,CAM_FRONT,7.61,30.0,H2,"phát hiện, trễ 30 khung (15.0 s)"
+yaw_+5,scene-0916,5.0,0.0,cả xe,8.0,27.0,CAM_BACK_RIGHT,6.81,8.0,H1,"phát hiện, trễ 8 khung (4.0 s)"

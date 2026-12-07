@@ -1,0 +1,24 @@
+== 08:38:34 bắt đầu sửa calib
+File info: 6019 khung, 150 cảnh; tên cảnh: có
+goc_sua: đã tạo file info, lệch 0/6019 khung ở 0 cảnh, sửa 6 cảnh
+co_san_2_sua: đã tạo file info, lệch 6019/6019 khung ở 150 cảnh, sửa 52 cảnh
+co_san_5_sua: đã tạo file info, lệch 6019/6019 khung ở 150 cảnh, sửa 75 cảnh
+[GPU 1] co_san_2_sua: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_co_san_2_sua.py /workspace/StreamPETR/ckpts/stream_petr_r50_flash_704_bs2_seq_428q_nui_60e.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/ket_qua_sua/_info/val_co_san_2_sua.pkl
+[GPU 0] goc_sua: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_goc_sua.py /workspace/StreamPETR/ckpts/stream_petr_r50_flash_704_bs2_seq_428q_nui_60e.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/ket_qua_sua/_info/val_goc_sua.pkl
+[GPU 1] co_san_5_sua: bắt đầu
+    $ bash tools/dist_test.sh projects/configs/StreamPETR/_val_co_san_5_sua.py /workspace/StreamPETR/ckpts/stream_petr_r50_flash_704_bs2_seq_428q_nui_60e.pth 1 --eval bbox --cfg-options data.test.ann_file=/workspace/ket_qua_sua/_info/val_co_san_5_sua.pkl
+[GPU 0] goc_sua: xong sau 25.9 phút | mAP 45.0 | NDS 54.6
+[GPU 1] co_san_5_sua: xong sau 27.1 phút | mAP 30.4 | NDS 44.3
+[GPU 1] co_san_2_sua: xong sau 27.1 phút | mAP 38.8 | NDS 50.2
+
+Hết 27.1 phút. Xong 3 kịch bản; lỗi: không
+# StreamPETR trên nuScenes val đầy đủ theo kịch bản lệch
+
+| Kịch bản | mAP | NDS | mATE | mAOE | Phút chạy |
+|---|---|---|---|---|---|
+| goc_sua | 45.0 | 54.6 | 0.620 | 0.420 | 26 |
+| co_san_2_sua | 38.8 | 50.2 | 0.754 | 0.418 | 27 |
+| co_san_5_sua | 30.4 | 44.3 | 0.910 | 0.441 | 27 |
+== 09:06:14 xong chạy (mã 0)

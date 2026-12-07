@@ -1,0 +1,22 @@
+<section id="vi-sao" class="has-src">
+<p class="eyebrow">Vì sao quan trọng</p>
+<h2>Không có LiDAR thì không có lưới an toàn</h2>
+<div class="cols">
+<div style="flex:1.5">
+<table>
+<tr><th>Mô hình</th><th>Cảm biến</th><th>Còn lại khi lệch 5°</th></tr>
+<tr><td>BEVFusion</td><td>Camera + LiDAR</td><td>90,5%</td></tr>
+<tr><td>BEVDepth</td><td>Chỉ camera</td><td>61,9%</td></tr>
+<tr><td>BEVFusion</td><td>Chỉ camera</td><td>58,4%</td></tr>
+<tr class="hl"><td>StreamPETR</td><td>Chỉ camera</td><td>54,8%</td></tr>
+<tr><td>Simple-BEV</td><td>Chỉ camera</td><td>49,9% (IoU xe)</td></tr>
+</table>
+</div>
+<div>
+<p style="font-size:32px;color:#14213D;margin-bottom:28px"><b>LiDAR không bị lệch</b> nên giữ được mô hình ghép.</p>
+<p style="font-size:32px">Mọi mô hình chỉ dùng camera mất 40–50% khi camera lệch 5°, bất kể kỹ thuật.</p>
+</div>
+</div>
+<p class="source">Thí nghiệm sơ bộ trên nuScenes-mini, checkpoint công bố của từng mô hình</p>
+<aside>Đây là thí nghiệm nhỏ trên nuScenes-mini để chọn hướng. StreamPETR là mô hình chỉ camera chính xác nhất trong nhóm, nên được chọn để làm kỹ trên tập val đầy đủ.</aside>
+</section>

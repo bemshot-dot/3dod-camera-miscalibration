@@ -1,0 +1,22 @@
+{
+ "tag": "goc",
+ "mAP": 43.43,
+ "NDS": 53.29,
+ "mATE": 0.6464,
+ "mAOE": 0.4302,
+ "mAVE": 0.282,
+ "AP": {
+  "car": 60.9,
+  "truck": 40.9,
+  "bus": 40.8,
+  "trailer": 18.9,
+  "construction_vehicle": 12.3,
+  "pedestrian": 48.9,
+  "motorcycle": 43.1,
+  "bicycle": 42.8,
+  "traffic_cone": 64.1,
+  "barrier": 61.7
+ },
+ "giay": 1985,
+ "gpu": "0"
+}

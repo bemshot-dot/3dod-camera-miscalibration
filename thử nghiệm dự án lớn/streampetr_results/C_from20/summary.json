@@ -1,0 +1,21 @@
+{
+ "tag": "C_from20",
+ "mAP": 33.539362483788175,
+ "NDS": 40.3550687061033,
+ "mAP_7": 47.91337497684025,
+ "AP": {
+  "car": 41.2,
+  "truck": 43.3,
+  "bus": 57.7,
+  "trailer": 0.0,
+  "construction_vehicle": 0.0,
+  "pedestrian": 53.7,
+  "motorcycle": 49.1,
+  "bicycle": 24.1,
+  "traffic_cone": 66.2,
+  "barrier": 0.0
+ },
+ "mATE": 0.8348664252252656,
+ "mAOE": 0.5766278926187248,
+ "mAVE": 0.474691206622462
+}

@@ -1,0 +1,21 @@
+{
+ "tag": "T3_yaw_+5",
+ "mAP": 23.183004864210883,
+ "NDS": 31.633634002494,
+ "mAP_7": 33.11857837744412,
+ "AP": {
+  "car": 30.1,
+  "truck": 29.1,
+  "bus": 35.0,
+  "trailer": 0.0,
+  "construction_vehicle": 0.0,
+  "pedestrian": 36.0,
+  "motorcycle": 33.6,
+  "bicycle": 21.5,
+  "traffic_cone": 46.6,
+  "barrier": 0.0
+ },
+ "mATE": 1.1498304901829404,
+ "mAOE": 0.6894462484408631,
+ "mAVE": 0.5348655229173851
+}

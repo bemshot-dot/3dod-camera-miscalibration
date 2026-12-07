@@ -1,0 +1,25 @@
+<section id="han-che">
+<p class="eyebrow">Nói thẳng</p>
+<h2>Hạn chế và hướng tiếp</h2>
+<div class="cols">
+<div>
+<h3 style="margin-bottom:28px">Hạn chế</h3>
+<div class="qs">
+<div class="q"><span class="n">·</span><p>Lệch là <b>mô phỏng</b>: ảnh giữ nguyên, chỉ xoay ma trận camera.</p></div>
+<div class="q"><span class="n">·</span><p>Mới phát hiện <b>18%</b> ca lệch; lệch một camera chỉ 5–8%.</p></div>
+<div class="q"><span class="n">·</span><p>Sửa calib là <b>ngoại tuyến</b>: ước lượng trên cả cảnh rồi chạy lại.</p></div>
+<div class="q"><span class="n">·</span><p>Chỉ một mô hình (StreamPETR), chỉ lệch yaw.</p></div>
+</div>
+</div>
+<div>
+<h3 style="margin-bottom:28px">Hướng tiếp</h3>
+<div class="qs">
+<div class="q"><span class="n">·</span><p>Chạy BEVDepth và BEVFusion: mã đã viết và kiểm trên CPU, chưa chạy GPU.</p></div>
+<div class="q"><span class="n">·</span><p>Sửa trực tuyến: cập nhật góc dần theo từng khung.</p></div>
+<div class="q"><span class="n">·</span><p>Tín hiệu mạnh hơn để tăng tỉ lệ phát hiện, nhất là lệch một camera.</p></div>
+<div class="q"><span class="n">·</span><p>Thêm lệch pitch, roll và lệch thật trên ảnh.</p></div>
+</div>
+</div>
+</div>
+<aside>Nếu bị hỏi về bỏ sót: hạ ngưỡng chỉ lên được 33% mà báo nhầm lên 26/100 cảnh, nên vấn đề nằm ở tín hiệu chứ không ở ngưỡng.</aside>
+</section>

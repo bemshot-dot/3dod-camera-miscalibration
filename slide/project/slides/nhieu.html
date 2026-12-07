@@ -1,0 +1,21 @@
+<section id="nhieu" class="has-src">
+<p class="eyebrow">Kết quả · so với hướng huấn luyện</p>
+<h2>Huấn luyện có nhiễu yaw không giúp</h2>
+<div class="cols" style="align-items:flex-start">
+<div style="flex:1.5">
+<table>
+<tr><th>Kịch bản (mAP)</th><th>Gốc</th><th>(a) không nhiễu</th><th>(b) nhiễu ±5°</th></tr>
+<tr class="bad"><td>Không lệch</td><td>44,97</td><td>44,88</td><td>43,43</td></tr>
+<tr><td>6 camera 2° từ đầu</td><td>37,14</td><td>36,90</td><td>35,86</td></tr>
+<tr><td>6 camera 5° từ đầu</td><td>22,43</td><td>22,32</td><td>21,98</td></tr>
+<tr><td>1 camera 5°</td><td>41,98</td><td>41,95</td><td>41,39</td></tr>
+</table>
+</div>
+<div style="flex:1">
+<div class="card bad rise" style="padding:32px 40px"><p class="tag">Khi camera đúng</p><p class="num" style="font-size:72px">−1,54</p><p>mAP so với gốc, và không đỡ được ở kịch bản lệch nào.</p></div>
+<div class="card rise d1" style="margin-top:24px;padding:32px 40px"><p class="tag">Bộ giám sát</p><p class="num" style="font-size:72px">25% → 18%</p><p>ca lệch phát hiện được, cùng mức báo nhầm 1/100.</p></div>
+</div>
+</div>
+<p class="source">Tinh chỉnh 2 epoch từ checkpoint chính thức · (a) đối chứng không nhiễu · (b) mỗi camera xoay ngẫu nhiên trong [−5°, 5°] với xác suất 0,5 · giám sát tính trên 3 kịch bản lệch × 100 cảnh</p>
+<aside>(a) gần như trùng gốc, nên phần mất là do nhiễu chứ không do tinh chỉnh thêm. Giả thuyết, chưa kiểm chứng: StreamPETR mã hoá vị trí 3D thẳng từ ma trận camera; khi ma trận sai mà ảnh vẫn đúng, mô hình không có tín hiệu để biết sai bao nhiêu, nên chỉ học được cách bớt tin vào vị trí. Kết quả âm này là lý do chọn hướng phát hiện rồi sửa.</aside>
+</section>

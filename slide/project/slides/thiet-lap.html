@@ -1,0 +1,22 @@
+<section id="thiet-lap" data-transition="fade">
+<p class="eyebrow">Thiết lập</p>
+<h2>Đo trên toàn bộ val, với 9 kiểu lệch</h2>
+<div class="cols" style="align-items:flex-start">
+<div style="flex:1.6">
+<table>
+<tr><th>Thành phần</th><th>Chi tiết</th></tr>
+<tr><td>Dữ liệu</td><td>nuScenes val: 150 cảnh, 6.019 khung, 6 camera</td></tr>
+<tr><td>Mô hình</td><td>StreamPETR, ResNet-50, 256×704, checkpoint chính thức</td></tr>
+<tr><td>Cách làm lệch</td><td>xoay ma trận camera quanh trục đứng; ảnh giữ nguyên</td></tr>
+<tr><td>Kiểu lệch</td><td>1°, 2°, 5° · 1 hoặc 6 camera · từ đầu, đột ngột, tạm thời</td></tr>
+<tr><td>Máy</td><td>thuê Vast, 2× RTX 3090</td></tr>
+</table>
+</div>
+<div class="card hot">
+<p class="tag">Kiểm tra môi trường</p>
+<p class="num">44,97</p>
+<p>mAP khi không lệch, khớp số tác giả công bố (44,9) và khớp tới từng chữ số giữa hai lần chạy độc lập.</p>
+</div>
+</div>
+<aside>Dấu góc và camera bị lệch được bốc ngẫu nhiên theo từng cảnh, cố định bằng hạt giống để chạy lại ra đúng kết quả. Khung 20 là khoảng giây thứ 10 của cảnh.</aside>
+</section>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamPETR giám sát lệch</title>
+<style>
+:root{color-scheme:dark;--bg:#14110d;--panel:#1d1915;--line:#3a332b;--ink:#efe9df;--ink2:#bdb3a4;--muted:#8a8072;
+  --accent:#f0a020;--lidar:#e6d84a;--gt:rgba(255,255,255,.75);--alert:#ff5a3c;--ok:#3cc47a;--warn:#f0b429;
+  --c-car:#3987e5;--c-truck:#9085e9;--c-bus:#d95926;--c-cons:#c98500;--c-ped:#f0a020;--c-moto:#e66767;--c-cone:#199e70;--c-bar:#9a9a92}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-monospace,"Cascadia Mono",Consolas,monospace}
+.app{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);grid-template-rows:auto auto;gap:12px;padding:12px 16px;max-width:1700px;margin:0 auto}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+.cams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
+.cam{position:relative;background:#000;outline:2px solid transparent;outline-offset:-2px;border-radius:2px}
+.cam canvas{display:block;width:100%;aspect-ratio:16/9}
+.cam .lab{position:absolute;left:0;top:0;padding:2px 6px;font-size:11px;background:rgba(0,0,0,.55);color:#fff}
+.cam .st{position:absolute;right:0;top:0;padding:2px 6px;font-size:11px;background:rgba(0,0,0,.55)}
+.cam.alert{outline-color:var(--alert)}.cam.alert .st{background:var(--alert);color:#fff;font-weight:700}
+.cam.warn{outline-color:var(--warn)}.cam.warn .st{color:var(--warn)}
+.cap{color:var(--accent);font-weight:700;margin:6px 0 0;font-size:13px}
+.side{display:grid;gap:10px;align-content:start}
+.bevwrap{background:#0f1420;border-radius:4px;padding:8px}
+.bevwrap h3{margin:0 0 4px;text-align:center;font-size:13px;color:#fff}
+#bev{display:block;width:100%;aspect-ratio:1/1}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+h4{margin:0 0 4px;color:var(--accent);font-size:13px}
+.mon{border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:8px}
+.pill{display:inline-flex;gap:8px;align-items:center;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(60,196,122,.15);color:var(--ok)}
+.pill.alert{background:rgba(255,90,60,.18);color:var(--alert)}.pill.warn{background:rgba(240,180,41,.15);color:var(--warn)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.chip{border:1px solid var(--line);border-radius:4px;padding:3px 6px;font-size:11.5px}
+.chip b{display:block;font-size:14px}.chip.alert{border-color:var(--alert);color:var(--alert)}.chip.warn{border-color:var(--warn);color:var(--warn)}.chip.na{color:var(--muted)}
+.foot{border:1px solid var(--accent);border-radius:4px;padding:10px 14px;display:grid;gap:8px;margin-top:12px}
+.foot .t{color:var(--accent);font-size:17px;font-weight:700}
+.foot .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--ink2)}
+.foot b{color:var(--ink)}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--accent);color:#14110d;border-color:var(--accent);font-weight:700}
+.bar{position:relative;height:10px;background:var(--line);border-radius:5px;cursor:pointer}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:5px}
+.bar .mk{position:absolute;top:-4px;bottom:-4px;width:2px}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <div class="cams" id="cams"></div>
+    <div class="cap" id="cap">6 CAMERA XUNG QUANH (StreamPETR chỉ dùng camera)</div>
+    <div id="footSlot"></div>
+  </div>
+  <div class="side">
+    <div class="bevwrap"><h3 id="bevTitle">BEV</h3><canvas id="bev" width="640" height="640"></canvas></div>
+    <div class="mon">
+      <h4>BỘ GIÁM SÁT LỆCH CAMERA</h4>
+      <div><span class="pill" id="pill"><i></i><span id="pillTxt">Đang tải</span></span></div>
+      <div class="small" id="monLine"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div><h4>CHÚ THÍCH</h4><div class="legend" id="legend"></div></div>
+  </div>
+  <div class="foot">
+    <div class="t" id="title">StreamPETR | Camera-only 3D detection + giám sát lệch camera <a href="tesla.html" style="float:right;font-size:12px;color:#4aa3ff;text-decoration:none;border:1px solid #4aa3ff;border-radius:8px;padding:2px 9px">Chế độ lái 3D →</a></div>
+    <div class="row">
+      <label>Cảnh <select id="selScene"></select></label>
+      <span id="runs"></span>
+      <button id="play">▶ Phát</button>
+      <label>Tốc độ <select id="speed"><option value="500">1×</option><option value="250">2×</option><option value="1000">0,5×</option></select></label>
+    </div>
+    <div class="row" id="info"></div>
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <div class="row small"><span id="frameTxt"></span><span>│ đỏ đứt = bắt đầu lệch · trắng = bộ giám sát báo động</span></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const ORDER=['CAM_FRONT_LEFT','CAM_FRONT','CAM_FRONT_RIGHT','CAM_BACK_LEFT','CAM_BACK','CAM_BACK_RIGHT'];
+const SHORT={CAM_FRONT:'FRONT',CAM_FRONT_LEFT:'FRONT_LEFT',CAM_FRONT_RIGHT:'FRONT_RIGHT',CAM_BACK:'BACK',CAM_BACK_LEFT:'BACK_LEFT',CAM_BACK_RIGHT:'BACK_RIGHT'};
+const CLS={car:['ô tô','--c-car'],truck:['xe tải','--c-truck'],trailer:['xe tải','--c-truck'],bus:['xe buýt','--c-bus'],
+  construction_vehicle:['xe công trình','--c-cons'],pedestrian:['người đi bộ','--c-ped'],motorcycle:['xe máy / xe đạp','--c-moto'],
+  bicycle:['xe máy / xe đạp','--c-moto'],traffic_cone:['cọc giao thông','--c-cone'],barrier:['rào chắn','--c-bar']};
+const EDGES=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const col=c=>css((CLS[c]||['', '--c-bar'])[1]);
+let D,S={scene:null,run:null,frame:0,playing:false},timer=null;const IM={},LD={},MP={};
+
+function corners(b){const[,x,y,z,w,l,h,yaw]=b,c=Math.cos(yaw),s=Math.sin(yaw),o=[];
+  for(const dz of[-h/2,h/2])for(const[dl,dw]of[[l/2,w/2],[l/2,-w/2],[-l/2,-w/2],[-l/2,w/2]])o.push([x+c*dl-s*dw,y+s*dl+c*dw,z+dz]);return o}
+const mulT=(R,v)=>[R[0]*v[0]+R[3]*v[1]+R[6]*v[2],R[1]*v[0]+R[4]*v[1]+R[7]*v[2],R[2]*v[0]+R[5]*v[1]+R[8]*v[2]];
+function project(cam,p){const pe=mulT(cam.Re,[p[0]-cam.te[0],p[1]-cam.te[1],p[2]-cam.te[2]]);
+  const pc=mulT(cam.Rc,[pe[0]-cam.tc[0],pe[1]-cam.tc[1],pe[2]-cam.tc[2]]);if(pc[2]<0.5)return null;const K=cam.K;
+  return[(K[0]*pc[0]+K[1]*pc[1]+K[2]*pc[2])/pc[2],(K[3]*pc[0]+K[4]*pc[1]+K[5]*pc[2])/pc[2]]}
+const toEgo=(e,x,y)=>{const dx=x-e[0],dy=y-e[1],c=Math.cos(e[2]),s=Math.sin(e[2]);return[c*dx+s*dy,-s*dx+c*dy]};
+const near=(gt,b)=>{let m=1e9;for(const g of gt)if(CLS[g[0]]&&CLS[b[0]]&&CLS[g[0]][0]===CLS[b[0]][0])m=Math.min(m,Math.hypot(g[1]-b[1],g[2]-b[2]));return m};
+
+// trạng thái bộ giám sát ở khung f
+function monitor(run,f){
+  const m=run.monitor,res={cams:{},h1:false};if(!m)return res;const T=D.threshold;
+  let j=-1;m.idx2.forEach((v,i)=>{if(v<=f)j=i});
+  for(const c of D.cams){const z=j>=0?m.h2[c].z[j]:null,th=j>=0?m.h2[c].theta[j]:null;
+    res.cams[c]={z,th,st:z==null||z===0?'na':z>T.h2?'alert':z>T.h2/2?'warn':'ok'}}
+  let k=-1;m.idx1.forEach((v,i)=>{if(v<=f)k=i});res.s1=k>=0?m.s1[k]:null;res.h1=res.s1!=null&&res.s1>T.h1;
+  return res}
+
+function drawCam(c){
+  const sc=D.scenes[S.scene],fr=sc.frames[S.frame],run=sc.runs[S.run],cv=document.getElementById('cv_'+c);
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=W*9/16;cv.width=W*dpr;cv.height=H*dpr;
+  // toạ độ chiếu theo K của ảnh đã xuất (640×360 ở bản val, 480×270 ở bản mini cũ) → lấy đúng kích thước ảnh thật
+  const im=IM[S.scene+'/'+S.frame+'/'+c],ok=im&&im.complete&&im.naturalWidth;
+  const IW=ok?im.naturalWidth:(D.img_w||640),IH=ok?im.naturalHeight:IW*9/16;
+  const g=cv.getContext('2d');g.setTransform(dpr*W/IW,0,0,dpr*W/IW,0,0);
+  if(ok)g.drawImage(im,0,0,IW,IH);else{g.fillStyle='#000';g.fillRect(0,0,IW,IH)}
+  const cam=fr.cams[c];
+  const box=(b,color,w,dash)=>{const p=corners(b).map(q=>project(cam,q));g.strokeStyle=color;g.lineWidth=w;g.setLineDash(dash||[]);
+    for(const[i,j]of EDGES){const a=p[i],q=p[j];if(!a||!q)continue;if(Math.max(Math.abs(a[0]),Math.abs(q[0]),Math.abs(a[1]),Math.abs(q[1]))>3000)continue;
+      g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(q[0],q[1]);g.stroke()}g.setLineDash([])};
+  if(S.showGt)for(const b of fr.gt)box(b,'rgba(255,255,255,.7)',1,[3,3]);
+  for(const b of run.pred[S.frame])box(b,col(b[0]),1.6);
+}
+
+function drawBEV(){
+  const sc=D.scenes[S.scene],fr=sc.frames[S.frame],run=sc.runs[S.run],cv=$('#bev'),dpr=devicePixelRatio||1,W=cv.clientWidth;
+  cv.width=W*dpr;cv.height=W*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const R=52,pad=30,k=(W-2*pad)/(2*R),cx=W/2,cy=pad+R*k*1.25,P=(xf,yl)=>[cx-yl*k,cy-xf*k];
+  g.fillStyle='#0f1420';g.fillRect(0,0,W,W);
+  // lưới
+  g.strokeStyle='#26304a';g.lineWidth=1;g.font='10px ui-monospace';g.fillStyle='#7b86a6';
+  for(let v=-40;v<=40;v+=10){const[x1]=P(0,v);g.beginPath();g.moveTo(x1,0);g.lineTo(x1,W);g.stroke();g.fillText(-v,x1-6,W-4)}
+  for(let v=-20;v<=60;v+=10){const[,y1]=P(v,0);if(y1<0||y1>W)continue;g.beginPath();g.moveTo(0,y1);g.lineTo(W,y1);g.stroke();g.fillText(v,2,y1-2)}
+  // LiDAR
+  const pts=LD[S.scene+'/'+S.frame];if(pts){g.fillStyle=css('--lidar');for(let i=0;i<pts.length;i+=2){const[x,y]=P(pts[i]/10,pts[i+1]/10);g.fillRect(x,y,1.3,1.3)}}
+  const e=fr.ego,poly=(b,stroke,w,dash,fill)=>{const cs=corners(b).slice(0,4).map(p=>P(...toEgo(e,p[0],p[1])));g.beginPath();g.moveTo(...cs[0]);cs.slice(1).forEach(p=>g.lineTo(...p));g.closePath();
+    if(fill){g.globalAlpha=.25;g.fillStyle=fill;g.fill();g.globalAlpha=1}g.strokeStyle=stroke;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
+  if(S.showGt)for(const b of fr.gt)poly(b,'rgba(255,255,255,.55)',1,[3,2]);
+  for(const b of run.pred[S.frame])poly(b,col(b[0]),1.8,null,col(b[0]));
+  // xe mình
+  g.fillStyle=css('--accent');g.fillRect(cx-0.95*k,cy-2.3*k,1.9*k,4.6*k);
+  $('#bevTitle').textContent=`BEV · StreamPETR · ${run.pred[S.frame].length} vật phát hiện · ${run.label}`;
+}
+
+function render(){
+  const sc=D.scenes[S.scene],run=sc.runs[S.run],f=S.frame,fr=sc.frames[f],n=sc.frames.length,mo=monitor(run,f),tr=run.truth;
+  const kq=run.ket_qua||{};
+  // báo động được GIỮ từ khung báo đầu tiên (như hệ thống thật); nhánh H1 = cả hệ, H2 = camera cụ thể
+  const latched=kq.bao_dong!=null&&f>=kq.bao_dong,heAll=latched&&kq.nhanh==='H1',camL=latched&&kq.nhanh==='H2'?kq.H2_camera:null;
+  for(const c of D.cams){drawCam(c);const st=mo.cams[c]?mo.cams[c].st:'na',el=document.getElementById('box_'+c);
+    const bad=st==='alert'||c===camL||heAll;el.className='cam '+(bad?'alert':st==='warn'?'warn':'');
+    el.querySelector('.st').textContent=c===camL||st==='alert'?'LỆCH':heAll?'LỆCH (cả hệ)':st==='warn'?'nghi lệch':''}
+  drawBEV();
+  // trạng thái
+  const al=[...new Set([...Object.entries(mo.cams).filter(([,v])=>v.st==='alert').map(([c])=>c),...(camL?[camL]:[])])].map(c=>SHORT[c]);
+  const warn=Object.values(mo.cams).some(v=>v.st==='warn');
+  const pill=$('#pill');pill.className='pill'+(latched||al.length?' alert':warn?' warn':'');
+  $('#pillTxt').textContent=al.length?'Phát hiện lệch: '+al.join(', '):heAll?'Phát hiện lệch cả hệ camera':warn?'Đang tích luỹ bằng chứng':'Bình thường';
+  $('#monLine').innerHTML=(tr?`Sự thật: lệch <b>${tr.goc>0?'+':''}${tr.goc}°</b> từ khung <b>${tr.khung_lech}</b>${tr.khung_het?'–'+(tr.khung_het-1):''}, ${tr.camera.length===6?'cả 6 camera':tr.camera.map(c=>SHORT[c]).join(', ')}. `:'Sự thật: không lệch. ')+
+    (kq.bao_dong!=null?`Bộ giám sát báo ở khung <b>${kq.bao_dong}</b>${kq.tre_khung?` (trễ ${kq.tre_khung} khung = ${(kq.tre_khung*0.5).toFixed(1)} s)`:''}.`:'Bộ giám sát không báo động trong cảnh này.');
+  $('#chips').innerHTML=ORDER.map(c=>{const v=mo.cams[c]||{st:'na'};return `<div class="chip ${v.st}">${SHORT[c]}<b>${v.st==='na'?'–':(v.th>=0?'+':'')+v.th.toFixed(1)+'°'}</b>${{ok:'ổn',warn:'nghi lệch',alert:'LỆCH',na:'chưa đủ dữ liệu'}[v.st]}</div>`}).join('');
+  // hiệu năng khung này
+  const preds=run.pred[f],gtN=fr.gt.length,ok=fr.gt.filter(g=>preds.some(b=>CLS[b[0]]&&CLS[g[0]]&&CLS[b[0]][0]===CLS[g[0]][0]&&Math.hypot(g[1]-b[1],g[2]-b[2])<2)).length;
+  const goc=sc.runs.goc?sc.runs.goc.pred[f]:null,okG=goc?fr.gt.filter(g=>goc.some(b=>CLS[b[0]]&&CLS[g[0]]&&CLS[b[0]][0]===CLS[g[0]][0]&&Math.hypot(g[1]-b[1],g[2]-b[2])<2)).length:null;
+  $('#info').innerHTML=`<span>Cảnh: <b>${S.scene}</b> · ${sc.desc}</span>${sc.ly_do?`<span>Lý do chọn: <b>${sc.ly_do}</b></span>`:''}`+
+    `<span>Phát hiện: <b>${preds.length}</b></span><span>Bắt đúng vật thật (&lt; 2 m): <b>${ok}/${gtN}</b>${okG!=null&&S.run!=='goc'?` (bình thường: ${okG}/${gtN})`:''}</span>`;
+  $('#fill').style.width=(100*f/(n-1))+'%';$('#frameTxt').textContent=`Khung ${f}/${n-1} · ${fr.t.toFixed(1)} s`;
+  // vạch trên thanh tiến độ
+  const bar=$('#bar');bar.querySelectorAll('.mk').forEach(x=>x.remove());
+  const mk=(v,c,dash)=>{const d=document.createElement('div');d.className='mk';d.style.left=(100*v/(n-1))+'%';d.style.background=dash?`repeating-linear-gradient(${c} 0 3px,transparent 3px 6px)`:c;bar.appendChild(d)};
+  if(tr)mk(tr.khung_lech,css('--alert'),true);if(kq.bao_dong!=null)mk(kq.bao_dong,'#fff');
+  preload(f+1);preload(f+2);
+}
+
+function preload(f){const sc=D.scenes[S.scene];if(f<0||f>=sc.frames.length)return;
+  for(const c of D.cams){const key=S.scene+'/'+f+'/'+c;if(!IM[key]){const im=new Image();im.onload=()=>{if(S.frame===f)drawCam(c)};im.src=`img/${S.scene}/${String(f).padStart(2,'0')}_${c}.jpg`;IM[key]=im}}
+  const lk=S.scene+'/'+f;if(!LD[lk]){LD[lk]=null;fetch(`lidar/${S.scene}/${String(f).padStart(2,'0')}.bin`).then(r=>r.arrayBuffer()).then(b=>{LD[lk]=new Int16Array(b);if(S.frame===f)drawBEV()}).catch(()=>{})}}
+
+function setScene(sc){S.scene=sc;const s=D.scenes[sc];S.run=s.tag in s.runs?s.tag:Object.keys(s.runs)[0];S.frame=Math.min(S.frame,s.frames.length-1);
+  $('#runs').innerHTML=Object.entries(s.runs).map(([t,r])=>`<button data-t="${t}" aria-pressed="${t===S.run}">${r.label}</button>`).join(' ');
+  $('#runs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.run=b.dataset.t;$('#runs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+  preload(S.frame);render()}
+
+function stop(){S.playing=false;clearInterval(timer);$('#play').textContent='▶ Phát'}
+function play(){const n=D.scenes[S.scene].frames.length;if(S.frame>=n-1)S.frame=0;S.playing=true;$('#play').textContent='❚❚ Dừng';
+  clearInterval(timer);timer=setInterval(()=>{if(S.frame>=D.scenes[S.scene].frames.length-1){stop();return}S.frame++;render()},+$('#speed').value)}
+
+$('#footSlot').appendChild(document.querySelector('.foot'));
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;S.showGt=true;
+  for(const s of Object.values(D.scenes))for(const r of Object.values(s.runs))for(const k in r.ket_qua){const v=r.ket_qua[k];
+    if(v===''||v==null)r.ket_qua[k]=null;else if(/^-?\d+(\.\d+)?$/.test(v))r.ket_qua[k]=+v;else if(v==='True'||v==='False')r.ket_qua[k]=v==='True'}
+  $('#cams').innerHTML=ORDER.map(c=>`<div class="cam" id="box_${c}"><canvas id="cv_${c}"></canvas><span class="lab">${SHORT[c]}</span><span class="st"></span></div>`).join('');
+  const seen=new Set();$('#legend').innerHTML=Object.values(CLS).filter(([n])=>!seen.has(n)&&seen.add(n)).map(([n,v])=>`<span><i style="background:var(${v})"></i>${n}</span>`).join('')+
+    '<span><i style="border:1px dashed #fff"></i>vật thật (nhãn)</span><span><i style="background:var(--lidar)"></i>điểm LiDAR (chỉ để xem)</span>';
+  $('#selScene').innerHTML=Object.entries(D.scenes).map(([k,s])=>`<option value="${k}">${k} · ${D.nhan[s.tag]||s.tag}${s.ly_do?' · '+s.ly_do:''}</option>`).join('');
+  $('#selScene').onchange=e=>setScene(e.target.value);
+  $('#play').onclick=()=>S.playing?stop():play();$('#speed').onchange=()=>{if(S.playing)play()};
+  $('#bar').onclick=e=>{const b=$('#bar').getBoundingClientRect(),n=D.scenes[S.scene].frames.length;S.frame=Math.round((e.clientX-b.left)/b.width*(n-1));preload(S.frame);render()};
+  addEventListener('keydown',e=>{const n=D.scenes[S.scene].frames.length;if(e.key===' '){e.preventDefault();S.playing?stop():play()}
+    if(e.key==='ArrowRight'){S.frame=Math.min(n-1,S.frame+1);preload(S.frame);render()}if(e.key==='ArrowLeft'){S.frame=Math.max(0,S.frame-1);preload(S.frame);render()}});
+  addEventListener('resize',render);setScene(Object.keys(D.scenes)[0])}).catch(e=>{$('#pillTxt').textContent='Thiếu data.json: '+e});
+</script>
+</body>
+</html>
