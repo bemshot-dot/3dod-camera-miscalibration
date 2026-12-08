@@ -29,11 +29,15 @@ Bộ giám sát báo nhầm 1/100 cảnh, đúng dấu góc 91–100%, nhưng ch
 
 ## Mở demo 3D
 
+Cần Python 3. Tải repo về (Code → Download ZIP hoặc `git clone`), mở PowerShell trong thư mục repo rồi chạy:
+
 ```powershell
 python -m http.server 8769 --directory "thử nghiệm dự án lớn/web_val"
 ```
 
-rồi vào `http://localhost:8769`. Demo phát lại kết quả phát hiện, báo động và sửa calib theo từng cảnh.
+rồi vào `http://localhost:8769`. Demo phát lại kết quả phát hiện, báo động và sửa calib theo từng cảnh. Trang `tesla.html` là chế độ lái 3D.
+
+Không mở được bằng cách bấm đúp vào `index.html`, vì trình duyệt chặn trang đọc `data.json` khi mở trực tiếp từ ổ đĩa (`file://`); phải chạy qua lệnh trên.
 
 ## Xem slide
 
